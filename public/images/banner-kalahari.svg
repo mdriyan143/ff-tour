@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 320" fill="none">
+  <defs>
+    <linearGradient id="bg2" x1="0" y1="0" x2="800" y2="320" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#0C1018"/>
+      <stop offset="50%" stop-color="#1E1B24"/>
+      <stop offset="100%" stop-color="#2E1C10"/>
+    </linearGradient>
+    <radialGradient id="glow2" cx="0" cy="0" r="1" gradientUnits="userSpaceOnUse" gradientTransform="translate(620 110) rotate(135) scale(300)">
+      <stop stop-color="#F59E0B" stop-opacity="0.4"/>
+      <stop offset="100%" stop-color="#F59E0B" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+  <rect width="800" height="320" fill="url(#bg2)"/>
+  <rect width="800" height="320" fill="url(#glow2)"/>
+  <path d="M0 230 L140 190 L290 225 L470 155 L640 205 L800 160 L800 320 L0 320 Z" fill="#070A10" fill-opacity="0.8"/>
+  <path d="M560 70 L660 70 L690 120 L610 175 L530 120 Z" stroke="#F59E0B" stroke-opacity="0.35" stroke-width="2"/>
+  <text x="36" y="64" fill="#FBBF24" font-family="sans-serif" font-size="13" font-weight="700" letter-spacing="3">DESERT SHOWDOWN • KALAHARI</text>
+  <text x="36" y="106" fill="#FFFFFF" font-family="sans-serif" font-size="34" font-weight="800">TACTICAL DUO &amp; SQUAD</text>
+</svg>
