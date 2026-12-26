@@ -21,7 +21,11 @@ export default function LoginPage() {
     setLoading(true);
     try {
       const user = await login(emailOrUsername, password);
-      if (
+      const redirect = new URLSearchParams(window.location.search).get("redirect");
+      // Same-site paths only
+      if (redirect && /^\/(?![\/\\])[\w\-\/?=&%.]*$/.test(redirect)) {
+        router.push(redirect);
+      } else if (
         ["moderator", "finance_admin", "tournament_manager", "super_admin"].includes(
           user.role
         )

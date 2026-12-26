@@ -2,7 +2,7 @@
 
 import React, { useState } from "react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
-import { apiFetch } from "@/lib/api";
+import { alertError, apiFetch } from "@/lib/api";
 
 interface AdminUserRow {
   _id: string;
@@ -30,7 +30,7 @@ export default function AdminUsersPage() {
     await apiFetch(`/admin/users/${id}`, {
       method: "PATCH",
       body: JSON.stringify(body),
-    });
+    }).catch(alertError);
     queryClient.invalidateQueries({ queryKey: ["admin-users"] });
   };
 

@@ -4,7 +4,7 @@ import React, { useState, useEffect } from "react";
 import { useParams } from "next/navigation";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { CheckCircle2, AlertCircle, KeyRound, Trophy } from "lucide-react";
-import { apiFetch, ApiError, formatBDT, formatDhakaDate } from "@/lib/api";
+import { alertError, apiFetch, ApiError, formatBDT, formatDhakaDate } from "@/lib/api";
 import { SlotGrid, type SlotItem, type SlotSummary } from "@/components/SlotGrid";
 
 interface MatchWorkspaceData {
@@ -93,7 +93,7 @@ export default function AdminMatchWorkspacePage() {
     queryKey: ["match-announcements", id],
     queryFn: () =>
       apiFetch<{ _id: string; title: string; body: string; createdAt: string }[]>(
-        `/announcements?scope=match`
+        `/announcements?scope=match&matchId=${id}`
       ),
     enabled: tab === "announcements",
   });
@@ -128,6 +128,12 @@ export default function AdminMatchWorkspacePage() {
   );
 
   const handleStatusChange = async (status: string) => {
+    if (
+      status === "cancelled" &&
+      !window.confirm("Cancel this match and refund all entry fees? This cannot be undone.")
+    ) {
+      return;
+    }
     setFeedback(null);
     try {
       await apiFetch(`/matches/${id}/status`, {
@@ -199,6 +205,9 @@ export default function AdminMatchWorkspacePage() {
       await apiFetch(`/results/match/${id}/draft`, {
         method: "POST",
         body: JSON.stringify({ entries: buildResultEntries() }),
+      }).catch((err) => {
+        // Already published without payouts: publishing again pays the saved results
+        if (!(err instanceof ApiError && err.code === "RESULTS_LOCKED")) throw err;
       });
       const pub = await apiFetch<{ payoutsCreated: number }>(
         `/results/match/${id}/publish`,
@@ -225,27 +234,31 @@ export default function AdminMatchWorkspacePage() {
       await apiFetch(`/slots/${slot._id}/block`, {
         method: "POST",
         body: JSON.stringify({ reason: "Blocked by admin" }),
-      });
+      }).catch(alertError);
     } else if (slot.status === "blocked") {
       await apiFetch(`/slots/${slot._id}/unblock`, {
         method: "POST",
         body: JSON.stringify({ reason: "Reopened by admin" }),
-      });
+      }).catch(alertError);
     }
     queryClient.invalidateQueries({ queryKey: ["admin-match-slots", id] });
   };
 
   const handlePostAnnouncement = async (e: React.FormEvent) => {
     e.preventDefault();
-    await apiFetch("/announcements", {
-      method: "POST",
-      body: JSON.stringify({
-        title: annTitle,
-        body: annBody,
-        scope: "match",
-        matchId: id,
-      }),
-    });
+    try {
+      await apiFetch("/announcements", {
+        method: "POST",
+        body: JSON.stringify({
+          title: annTitle,
+          body: annBody,
+          scope: "match",
+          matchId: id,
+        }),
+      });
+    } catch (err) {
+      return alertError(err);
+    }
     setAnnTitle("");
     setAnnBody("");
     queryClient.invalidateQueries({ queryKey: ["match-announcements", id] });
@@ -376,7 +389,7 @@ export default function AdminMatchWorkspacePage() {
                         onClick={async () => {
                           await apiFetch(`/registrations/${p._id}/approve`, {
                             method: "POST",
-                          });
+                          }).catch(alertError);
                           queryClient.invalidateQueries({
                             queryKey: ["admin-match-regs", id],
                           });
@@ -404,7 +417,7 @@ export default function AdminMatchWorkspacePage() {
               onClick={async () => {
                 await apiFetch(`/slots/match/${id}/release-expired`, {
                   method: "POST",
-                });
+                }).catch(alertError);
                 queryClient.invalidateQueries({ queryKey: ["admin-match-slots", id] });
               }}
               className="rounded-lg border border-obsidian-700 bg-obsidian-950 px-3 py-1.5 text-xs font-semibold text-slate-300"

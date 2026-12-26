@@ -96,7 +96,7 @@ export default function TournamentDetailPage() {
   const [regLoading, setRegLoading] = useState(false);
   const [regMessage, setRegMessage] = useState<{ type: "success" | "error"; text: string } | null>(null);
 
-  const { data, isLoading } = useQuery({
+  const { data, isLoading, error } = useQuery({
     queryKey: ["tournament-detail", slug],
     queryFn: () => apiFetch<TournamentDetailResponse>(`/tournaments/${slug}`),
   });
@@ -106,6 +106,12 @@ export default function TournamentDetailPage() {
       setSelectedMatchId(data.matches[0]._id);
     }
   }, [data, selectedMatchId]);
+
+  // A picked slot belongs to one match only
+  useEffect(() => {
+    setSelectedSlotId(null);
+    setSelectedLobbyId("all");
+  }, [selectedMatchId]);
 
   // Initialize manual participant inputs for Duo/Squad
   useEffect(() => {
@@ -153,6 +159,14 @@ export default function TournamentDetailPage() {
       socket.disconnect();
     };
   }, [selectedMatchId, queryClient, slug]);
+
+  if (error) {
+    return (
+      <div className="mx-auto max-w-7xl px-4 py-20 text-center text-sm text-slate-400">
+        {error instanceof ApiError ? error.message : "Could not load this tournament."}
+      </div>
+    );
+  }
 
   if (isLoading || !data) {
     return (
@@ -213,6 +227,8 @@ export default function TournamentDetailPage() {
         text:
           res.registration.status === "waitlisted"
             ? `Added to waitlist (${res.registration.registrationCode}).`
+            : res.registration.status === "pending_approval"
+            ? `Submitted for approval. Code: ${res.registration.registrationCode}`
             : `Confirmed! Code: ${res.registration.registrationCode} — Assigned Slot #${res.registration.slotNumber}`,
       });
       queryClient.invalidateQueries({ queryKey: ["match-slots", selectedMatchId] });

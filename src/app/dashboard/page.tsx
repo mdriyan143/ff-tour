@@ -1,6 +1,7 @@
 "use client";
 
-import React, { useState } from "react";
+import React, { Suspense, useEffect, useState } from "react";
+import { useSearchParams } from "next/navigation";
 import Link from "next/link";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import {
@@ -14,7 +15,7 @@ import {
   CheckCircle2,
   AlertCircle,
 } from "lucide-react";
-import { apiFetch, ApiError, formatBDT, formatDhakaDate } from "@/lib/api";
+import { alertError, apiFetch, ApiError, formatBDT, formatDhakaDate } from "@/lib/api";
 import { useAuth } from "@/context/AuthContext";
 
 interface DashboardData {
@@ -49,12 +50,28 @@ interface DashboardData {
   }[];
 }
 
+const TABS = ["matches", "wallet", "teams", "notifications", "support"] as const;
+
 export default function PlayerDashboardPage() {
+  return (
+    <Suspense fallback={null}>
+      <PlayerDashboard />
+    </Suspense>
+  );
+}
+
+function PlayerDashboard() {
+  const requestedTab = useSearchParams().get("tab");
   const { user, isLoading: authLoading } = useAuth();
   const queryClient = useQueryClient();
   const [tab, setTab] = useState<
     "matches" | "wallet" | "teams" | "notifications" | "support"
   >("matches");
+
+  // Follow links such as /dashboard?tab=wallet
+  useEffect(() => {
+    setTab(TABS.find((t) => t === requestedTab) ?? "matches");
+  }, [requestedTab]);
 
   // Room credential modal/inline state
   const [roomSecrets, setRoomSecrets] = useState<
@@ -137,6 +154,14 @@ export default function PlayerDashboardPage() {
     enabled: Boolean(user && tab === "support"),
   });
 
+  const unread = notifications?.unreadCount ?? 0;
+  useEffect(() => {
+    if (tab !== "notifications" || unread === 0) return;
+    apiFetch("/notifications/read-all", { method: "POST" })
+      .then(() => queryClient.invalidateQueries({ queryKey: ["my-notifications"] }))
+      .catch(() => {});
+  }, [tab, unread, queryClient]);
+
   if (authLoading || isLoading) {
     return (
       <div className="mx-auto max-w-7xl px-4 py-12">
@@ -198,6 +223,7 @@ export default function PlayerDashboardPage() {
         text: "Deposit request submitted! Finance admin will verify your transaction reference shortly.",
       });
       setDepTrxId("");
+      queryClient.invalidateQueries({ queryKey: ["player-dashboard"] });
     } catch (err) {
       setWalletMsg({
         type: "error",
@@ -234,10 +260,14 @@ export default function PlayerDashboardPage() {
 
   const handleCreateTeam = async (e: React.FormEvent) => {
     e.preventDefault();
-    await apiFetch("/teams", {
-      method: "POST",
-      body: JSON.stringify({ name: teamName, tag: teamTag, maxSize: 6 }),
-    });
+    try {
+      await apiFetch("/teams", {
+        method: "POST",
+        body: JSON.stringify({ name: teamName, tag: teamTag, maxSize: 6 }),
+      });
+    } catch (err) {
+      return alertError(err);
+    }
     setTeamName("");
     setTeamTag("");
     queryClient.invalidateQueries({ queryKey: ["my-teams"] });
@@ -245,14 +275,18 @@ export default function PlayerDashboardPage() {
 
   const handleCreateTicket = async (e: React.FormEvent) => {
     e.preventDefault();
-    await apiFetch("/support", {
-      method: "POST",
-      body: JSON.stringify({
-        category: "other",
-        subject: tktSubject,
-        message: tktMsg,
-      }),
-    });
+    try {
+      await apiFetch("/support", {
+        method: "POST",
+        body: JSON.stringify({
+          category: "other",
+          subject: tktSubject,
+          message: tktMsg,
+        }),
+      });
+    } catch (err) {
+      return alertError(err);
+    }
     setTktSubject("");
     setTktMsg("");
     queryClient.invalidateQueries({ queryKey: ["my-tickets"] });

@@ -1,6 +1,7 @@
 "use client";
 
-import React, { useState } from "react";
+import React, { Suspense, useEffect, useState } from "react";
+import { useSearchParams } from "next/navigation";
 import { useQuery } from "@tanstack/react-query";
 import { Search, Filter } from "lucide-react";
 import { apiFetch } from "@/lib/api";
@@ -13,11 +14,26 @@ interface GameModeItem {
 }
 
 export default function TournamentsPage() {
+  return (
+    <Suspense fallback={null}>
+      <TournamentList />
+    </Suspense>
+  );
+}
+
+function TournamentList() {
+  const params = useSearchParams();
   const [search, setSearch] = useState("");
   const [mode, setMode] = useState("");
   const [type, setType] = useState("");
   const [isFree, setIsFree] = useState("");
   const [status, setStatus] = useState("");
+
+  // Apply filters from links such as /tournaments?isFree=true or ?mode=br_solo
+  useEffect(() => {
+    setMode(params.get("mode") ?? "");
+    setIsFree(params.get("isFree") ?? "");
+  }, [params]);
 
   const { data: modes = [] } = useQuery({
     queryKey: ["game-modes"],

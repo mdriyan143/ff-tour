@@ -2,6 +2,7 @@
 
 import React, { createContext, useContext, useEffect, useState, useCallback } from "react";
 import {
+  ApiError,
   apiFetch,
   clearStoredTokens,
   getStoredToken,
@@ -69,8 +70,9 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       const data = await apiFetch<{ user: AuthUser; profile: UserProfile }>("/auth/me");
       setUser(data.user);
       setProfile(data.profile);
-    } catch {
-      clearStoredTokens();
+    } catch (err) {
+      // Keep the session through network or server errors
+      if (err instanceof ApiError && err.status === 401) clearStoredTokens();
       setUser(null);
       setProfile(null);
     } finally {

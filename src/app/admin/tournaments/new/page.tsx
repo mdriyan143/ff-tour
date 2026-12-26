@@ -26,8 +26,11 @@ export default function NewTournamentWizardPage() {
     queryFn: () => apiFetch<GameMode[]>("/game-modes"),
   });
 
-  const nowIso = (hoursOffset: number) =>
-    new Date(Date.now() + hoursOffset * 3600 * 1000).toISOString().slice(0, 16);
+  // datetime-local inputs expect local time, not UTC
+  const nowIso = (hoursOffset: number) => {
+    const date = new Date(Date.now() + hoursOffset * 3600 * 1000);
+    return new Date(date.getTime() - date.getTimezoneOffset() * 60000).toISOString().slice(0, 16);
+  };
 
   const [form, setForm] = useState({
     title: "",

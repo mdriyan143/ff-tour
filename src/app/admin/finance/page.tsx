@@ -2,7 +2,7 @@
 
 import React from "react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
-import { apiFetch, formatBDT, formatDhakaDate } from "@/lib/api";
+import { alertError, apiFetch, formatBDT, formatDhakaDate } from "@/lib/api";
 
 export default function AdminFinancePage() {
   const queryClient = useQueryClient();
@@ -45,7 +45,7 @@ export default function AdminFinancePage() {
     await apiFetch(`/admin/payments/${id}/verify`, {
       method: "POST",
       body: JSON.stringify({ action }),
-    });
+    }).catch(alertError);
     queryClient.invalidateQueries({ queryKey: ["admin-payments"] });
   };
 
@@ -53,7 +53,7 @@ export default function AdminFinancePage() {
     await apiFetch(`/withdrawals/${id}/process`, {
       method: "POST",
       body: JSON.stringify({ action }),
-    });
+    }).catch(alertError);
     queryClient.invalidateQueries({ queryKey: ["admin-withdrawals"] });
   };
 

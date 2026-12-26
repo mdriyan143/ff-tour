@@ -33,26 +33,83 @@ export function clearStoredTokens(): void {
   localStorage.removeItem("ff_refresh_token");
 }
 
+let refreshing: Promise<boolean> | null = null;
+
+async function doRefresh(staleRefreshToken: string): Promise<boolean> {
+  const current = localStorage.getItem("ff_refresh_token");
+  if (!current) return false;
+  // Another tab already rotated the token while we waited
+  if (current !== staleRefreshToken) return true;
+
+  const res = await fetch(`${API_BASE}/auth/refresh`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ refreshToken: current }),
+  });
+  if (!res.ok) {
+    if (res.status === 401) clearStoredTokens();
+    return false;
+  }
+  const json = await res.json();
+  setStoredTokens(json.data.accessToken, json.data.refreshToken);
+  return true;
+}
+
+/** Runs one refresh at a time, across tabs where the browser supports locks. */
+function refreshSession(): Promise<boolean> {
+  const stale = typeof window === "undefined" ? null : localStorage.getItem("ff_refresh_token");
+  if (!stale) return Promise.resolve(false);
+  refreshing ??= (async () => {
+    try {
+      return navigator.locks
+        ? await navigator.locks.request("ff-token-refresh", () => doRefresh(stale))
+        : await doRefresh(stale);
+    } catch {
+      return false;
+    } finally {
+      refreshing = null;
+    }
+  })();
+  return refreshing;
+}
+
+export function alertError(err: unknown): void {
+  window.alert(err instanceof Error ? err.message : "Something went wrong");
+}
+
 export async function apiFetch<T>(
   path: string,
   options: RequestInit & { skipAuth?: boolean } = {}
 ): Promise<T> {
   const { skipAuth, headers, ...rest } = options;
-  const token = !skipAuth ? getStoredToken() : null;
+  const send = () => {
+    const token = !skipAuth ? getStoredToken() : null;
+    return fetch(`${API_BASE}${path}`, {
+      ...rest,
+      headers: {
+        "Content-Type": "application/json",
+        ...(token ? { Authorization: `Bearer ${token}` } : {}),
+        ...(headers || {}),
+      },
+    });
+  };
 
-  const res = await fetch(`${API_BASE}${path}`, {
-    ...rest,
-    headers: {
-      "Content-Type": "application/json",
-      ...(token ? { Authorization: `Bearer ${token}` } : {}),
-      ...(headers || {}),
-    },
-  });
+  const hadToken = !skipAuth && Boolean(getStoredToken());
+  let res = await send();
+  // The access token only lasts 15 minutes: renew it once and retry
+  if (res.status === 401 && hadToken && (await refreshSession())) {
+    res = await send();
+  }
 
   const json = await res.json().catch(() => ({}));
 
   if (!res.ok) {
-    const errMsg = json?.error?.message || json?.message || "Request failed";
+    const field = Object.entries(
+      (json?.error?.details ?? {}) as Record<string, unknown>
+    ).find(([, v]) => Array.isArray(v));
+    const errMsg =
+      (json?.error?.message || json?.message || "Request failed") +
+      (field ? ` (${field[0]}: ${(field[1] as string[])[0]})` : "");
     const errCode = json?.error?.code || "REQUEST_FAILED";
     throw new ApiError(errMsg, res.status, errCode, json?.error?.details);
   }

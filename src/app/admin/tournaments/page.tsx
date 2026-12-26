@@ -4,7 +4,7 @@ import React from "react";
 import Link from "next/link";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { Plus, Settings2 } from "lucide-react";
-import { apiFetch, formatBDT, formatDhakaDate } from "@/lib/api";
+import { alertError, apiFetch, formatBDT, formatDhakaDate } from "@/lib/api";
 
 interface AdminTournamentRow {
   _id: string;
@@ -24,14 +24,20 @@ export default function AdminTournamentsPage() {
   const queryClient = useQueryClient();
   const { data: tournaments = [], isLoading } = useQuery({
     queryKey: ["admin-tournaments"],
-    queryFn: () => apiFetch<AdminTournamentRow[]>("/tournaments?limit=50"),
+    queryFn: () => apiFetch<AdminTournamentRow[]>("/tournaments?limit=50&includeAll=true"),
   });
 
   const updateStatus = async (id: string, status: string) => {
+    if (
+      status === "cancelled" &&
+      !window.confirm("Cancel this tournament and refund all entry fees? This cannot be undone.")
+    ) {
+      return;
+    }
     await apiFetch(`/tournaments/${id}/status`, {
       method: "POST",
       body: JSON.stringify({ status }),
-    });
+    }).catch(alertError);
     queryClient.invalidateQueries({ queryKey: ["admin-tournaments"] });
   };
 
@@ -106,9 +112,12 @@ export default function AdminTournamentsPage() {
                       <option value="published">Published</option>
                       <option value="registration_open">Reg Open</option>
                       <option value="registration_closed">Reg Closed</option>
+                      <option value="full">Full</option>
+                      <option value="paused">Paused</option>
                       <option value="in_progress">In Progress</option>
                       <option value="completed">Completed</option>
                       <option value="cancelled">Cancelled</option>
+                      <option value="archived">Archived</option>
                     </select>
                   </td>
                   <td className="px-4 py-3 text-right">

@@ -2,7 +2,7 @@
 
 import React from "react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
-import { apiFetch } from "@/lib/api";
+import { alertError, apiFetch } from "@/lib/api";
 
 export default function AdminSettingsPage() {
   const queryClient = useQueryClient();
@@ -42,7 +42,7 @@ export default function AdminSettingsPage() {
     await apiFetch(`/game-modes/${id}`, {
       method: "PATCH",
       body: JSON.stringify({ isEnabled: !isEnabled }),
-    });
+    }).catch(alertError);
     queryClient.invalidateQueries({ queryKey: ["admin-game-modes"] });
   };
 
