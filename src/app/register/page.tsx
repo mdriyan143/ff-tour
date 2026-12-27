@@ -37,7 +37,7 @@ export default function RegisterPage() {
       );
       setStoredTokens(data.accessToken, data.refreshToken);
       await refreshAuth();
-      router.push("/dashboard");
+      router.push("/tournaments");
     } catch (err) {
       setError(err instanceof ApiError ? err.message : "Registration failed");
     } finally {

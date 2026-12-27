@@ -16,6 +16,8 @@ import {
 } from "lucide-react";
 import { apiFetch, ApiError, formatBDT, formatDhakaDate } from "@/lib/api";
 import { useAuth } from "@/context/AuthContext";
+import Link from "next/link";
+import { Countdown } from "@/components/ui";
 import { SlotGrid, type SlotItem, type SlotSummary } from "@/components/SlotGrid";
 
 interface TournamentDetailResponse {
@@ -144,6 +146,13 @@ export default function TournamentDetailPage() {
     enabled: Boolean(user && data?.tournament?.registrationUnit === "team"),
   });
 
+  const { data: mine } = useQuery({
+    queryKey: ["player-dashboard"],
+    queryFn: () =>
+      apiFetch<{ registrations: { status: string; tournamentId?: { slug: string } }[] }>("/users/dashboard"),
+    enabled: Boolean(user),
+  });
+
   // Real-time Socket.IO slot updates
   useEffect(() => {
     if (!selectedMatchId) return;
@@ -190,6 +199,11 @@ export default function TournamentDetailPage() {
       ? tournament.entryFee
       : tournament.entryFee * tournament.teamSize;
 
+  const booked = mine?.registrations.some(
+    (r) =>
+      r.tournamentId?.slug === slug && ["confirmed", "checked_in"].includes(r.status)
+  );
+
   const handleRegister = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!user) {
@@ -231,6 +245,9 @@ export default function TournamentDetailPage() {
             ? `Submitted for approval. Code: ${res.registration.registrationCode}`
             : `Confirmed! Code: ${res.registration.registrationCode} — Assigned Slot #${res.registration.slotNumber}`,
       });
+      for (const key of ["wallet", "player-dashboard"]) {
+        queryClient.invalidateQueries({ queryKey: [key] });
+      }
       queryClient.invalidateQueries({ queryKey: ["match-slots", selectedMatchId] });
       queryClient.invalidateQueries({ queryKey: ["tournament-detail", slug] });
     } catch (err) {
@@ -242,7 +259,7 @@ export default function TournamentDetailPage() {
   };
 
   return (
-    <div className="mx-auto max-w-7xl space-y-8 px-4 py-10 sm:px-6 lg:px-8">
+    <div className="mx-auto max-w-7xl space-y-5 px-4 py-5 sm:space-y-8 sm:px-6 lg:px-8">
       {/* Header Banner */}
       <div className="rounded-2xl border border-obsidian-700 bg-gradient-to-br from-obsidian-900 via-obsidian-900 to-obsidian-850 p-6 sm:p-8">
         <div className="flex flex-wrap items-center gap-2">
@@ -266,15 +283,28 @@ export default function TournamentDetailPage() {
           {tournament.shortDescription}
         </p>
 
-        <div className="mt-6 grid gap-4 sm:grid-cols-4">
-          <div className="rounded-xl border border-obsidian-800 bg-obsidian-950/70 p-4">
+        <div className="mt-4">
+          <Countdown target={tournament.startsAt} label="Starts in" done="Already started" />
+        </div>
+
+        {booked && (
+          <Link
+            href="/matches"
+            className="mt-3 flex min-h-12 items-center justify-center rounded-xl bg-emerald-600 px-4 py-3 text-center text-sm font-bold leading-snug text-white"
+          >
+            You are booked. See room ID &amp; password
+          </Link>
+        )}
+
+        <div className="mt-4 grid grid-cols-2 gap-2 sm:gap-4 lg:grid-cols-4">
+          <div className="rounded-xl border border-obsidian-800 bg-obsidian-950/70 p-3 sm:p-4">
             <p className="text-xs text-slate-400">Total Prize Pool</p>
             <p className="mt-1 flex items-center gap-1.5 font-mono text-xl font-bold text-amber-400">
               <Trophy className="h-5 w-5" />
               {formatBDT(tournament.totalPrizePool)}
             </p>
           </div>
-          <div className="rounded-xl border border-obsidian-800 bg-obsidian-950/70 p-4">
+          <div className="rounded-xl border border-obsidian-800 bg-obsidian-950/70 p-3 sm:p-4">
             <p className="text-xs text-slate-400">Entry Fee</p>
             <p className="mt-1 font-mono text-xl font-bold text-white">
               {totalFee === 0 ? (
@@ -284,14 +314,14 @@ export default function TournamentDetailPage() {
               )}
             </p>
           </div>
-          <div className="rounded-xl border border-obsidian-800 bg-obsidian-950/70 p-4">
+          <div className="rounded-xl border border-obsidian-800 bg-obsidian-950/70 p-3 sm:p-4">
             <p className="text-xs text-slate-400">Match Start (BST)</p>
             <p className="mt-1 flex items-center gap-1.5 text-sm font-semibold text-white">
               <Calendar className="h-4 w-4 text-ember-400" />
               {formatDhakaDate(tournament.startsAt)}
             </p>
           </div>
-          <div className="rounded-xl border border-obsidian-800 bg-obsidian-950/70 p-4">
+          <div className="rounded-xl border border-obsidian-800 bg-obsidian-950/70 p-3 sm:p-4">
             <p className="text-xs text-slate-400">Map &amp; Organizer</p>
             <p className="mt-1 flex items-center gap-1.5 text-sm font-semibold text-white">
               <MapPin className="h-4 w-4 text-tactical-400" />
@@ -302,8 +332,8 @@ export default function TournamentDetailPage() {
       </div>
 
       {/* Main Grid: Left (Matches + Live Slot Grid + Rules) | Right (Registration Form + Prizes) */}
-      <div className="grid gap-8 lg:grid-cols-3">
-        <div className="space-y-8 lg:col-span-2">
+      <div className="grid gap-5 lg:grid-cols-3 lg:gap-8">
+        <div className="min-w-0 space-y-5 lg:col-span-2 lg:space-y-8">
           {/* Match Selector for Multi-round */}
           {matches.length > 1 && (
             <div className="flex flex-wrap gap-2">
@@ -461,9 +491,11 @@ export default function TournamentDetailPage() {
         </div>
 
         {/* Right Column: Registration + Prize Breakdown */}
-        <div className="space-y-6">
+        <div className="order-first flex min-w-0 flex-col gap-5 lg:order-none">
           <form
             onSubmit={handleRegister}
+            // A single-match tournament cannot be booked twice
+            hidden={booked && matches.length === 1}
             className="rounded-2xl border border-obsidian-700 bg-obsidian-900 p-6 space-y-4"
           >
             <h2 className="font-display text-xl font-bold text-white">
@@ -517,7 +549,7 @@ export default function TournamentDetailPage() {
                             copy[idx].inGameName = e.target.value;
                             setManualParticipants(copy);
                           }}
-                          className="rounded-lg border border-obsidian-700 bg-obsidian-950 px-2.5 py-2 text-xs text-white"
+                          className="min-h-11 min-w-0 rounded-lg border border-obsidian-700 bg-obsidian-950 px-2.5 text-base text-white"
                         />
                         <input
                           type="text"
@@ -530,7 +562,7 @@ export default function TournamentDetailPage() {
                             copy[idx].freeFireUid = e.target.value;
                             setManualParticipants(copy);
                           }}
-                          className="rounded-lg border border-obsidian-700 bg-obsidian-950 px-2.5 py-2 font-mono text-xs text-white"
+                          className="min-h-11 min-w-0 rounded-lg border border-obsidian-700 bg-obsidian-950 px-2.5 font-mono text-base text-white"
                         />
                       </div>
                     ))}
@@ -584,7 +616,7 @@ export default function TournamentDetailPage() {
           </form>
 
           {/* Prize Breakdown */}
-          <div className="rounded-2xl border border-obsidian-800 bg-obsidian-900 p-6">
+          <div className="order-first lg:order-none rounded-2xl border border-obsidian-800 bg-obsidian-900 p-6">
             <h3 className="font-display text-lg font-bold text-white">
               Prize Distribution
             </h3>

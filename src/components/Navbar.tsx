@@ -15,11 +15,14 @@ import {
   Wallet,
 } from "lucide-react";
 import { useAuth } from "@/context/AuthContext";
+import { useWallet } from "@/lib/useWallet";
+import { formatBDT } from "@/lib/api";
 
 export function Navbar() {
   const pathname = usePathname();
   const { user, isAdmin, logout } = useAuth();
   const [mobileOpen, setMobileOpen] = useState(false);
+  const { data: wallet } = useWallet();
 
   if (pathname?.startsWith("/admin")) {
     return null;
@@ -35,16 +38,16 @@ export function Navbar() {
 
   return (
     <header className="sticky top-0 z-40 border-b border-white/[0.07] bg-obsidian-950/85 backdrop-blur-xl">
-      <div className="mx-auto flex h-16 max-w-7xl items-center justify-between px-4 sm:px-6 lg:px-8">
+      <div className="mx-auto flex h-16 max-w-7xl items-center justify-between gap-2 px-4 sm:px-6 lg:px-8">
         <Link href="/" className="group flex items-center gap-3">
           <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-gradient-to-br from-ember-500 to-ember-600 shadow-lg shadow-ember-500/20 transition-transform group-hover:scale-105">
             <Crosshair className="h-5 w-5 text-white" />
           </div>
           <div className="leading-none">
-            <span className="font-display text-lg font-bold tracking-tight text-white">
+            <span className="hidden min-[400px]:inline font-display text-lg font-bold tracking-tight text-white">
               FF TOUR <span className="text-ember-500">BD</span>
             </span>
-            <p className="mt-0.5 text-[10px] font-semibold uppercase tracking-[0.18em] text-slate-400">
+            <p className="mt-0.5 hidden sm:block text-[10px] font-semibold uppercase tracking-[0.18em] text-slate-400">
               Bangladesh Esports
             </p>
           </div>
@@ -85,19 +88,18 @@ export function Navbar() {
                 </Link>
               )}
               <Link
+                href="/wallet"
+                className="inline-flex items-center gap-2 rounded-lg border border-emerald-500/40 bg-emerald-500/10 px-3 py-2 font-mono text-sm font-bold text-emerald-300"
+              >
+                <Wallet className="h-4 w-4" />
+                {wallet ? formatBDT(wallet.availableBalance) : "৳…"}
+              </Link>
+              <Link
                 href="/dashboard"
                 className="inline-flex items-center gap-2 rounded-lg border border-white/[0.08] bg-obsidian-850 px-3.5 py-2 text-sm font-semibold text-white transition hover:border-ember-500/50 hover:bg-obsidian-800"
               >
                 <LayoutDashboard className="h-4 w-4 text-ember-400" />
                 {user.username}
-              </Link>
-              <Link
-                href="/dashboard?tab=wallet"
-                aria-label="Wallet"
-                title="Wallet & Transactions"
-                className="rounded-lg border border-white/[0.08] bg-obsidian-850 p-2 text-slate-300 transition hover:border-white/20 hover:text-white"
-              >
-                <Wallet className="h-4 w-4" />
               </Link>
               <Link
                 href="/dashboard?tab=notifications"
@@ -135,13 +137,38 @@ export function Navbar() {
           )}
         </div>
 
-        <button
-          className="rounded-lg border border-obsidian-700 p-2 text-slate-300 md:hidden"
-          onClick={() => setMobileOpen(!mobileOpen)}
-          aria-label="Toggle menu"
-        >
-          {mobileOpen ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
-        </button>
+        <div className="flex items-center gap-2 md:hidden">
+          {user ? (
+            <>
+              <Link
+                href="/wallet"
+                aria-label="Balance"
+                className="flex h-10 items-center gap-1.5 rounded-full border border-emerald-500/40 bg-emerald-500/10 px-3 font-mono text-sm font-bold text-emerald-300"
+              >
+                <Wallet className="h-4 w-4" />
+                {wallet ? formatBDT(wallet.availableBalance) : "৳…"}
+              </Link>
+              <Link
+                href="/dashboard"
+                aria-label="Profile"
+                className="flex h-10 w-10 items-center justify-center rounded-full bg-obsidian-800 text-sm font-bold uppercase text-white"
+              >
+                {user.username[0]}
+              </Link>
+            </>
+          ) : (
+            <Link href="/login" className="flex h-10 items-center rounded-full bg-ember-500 px-4 text-sm font-bold text-white">
+              Sign In
+            </Link>
+          )}
+          <button
+            className="flex h-10 w-10 items-center justify-center rounded-full border border-obsidian-700 text-slate-300"
+            onClick={() => setMobileOpen(!mobileOpen)}
+            aria-label="Toggle menu"
+          >
+            {mobileOpen ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
+          </button>
+        </div>
       </div>
 
       {mobileOpen && (
@@ -165,7 +192,14 @@ export function Navbar() {
                   onClick={() => setMobileOpen(false)}
                   className="rounded-lg bg-obsidian-800 px-3 py-2.5 text-sm font-semibold text-white"
                 >
-                  Player Dashboard ({user.username})
+                  My Profile & Teams ({user.username})
+                </Link>
+                <Link
+                  href="/dashboard?tab=notifications"
+                  onClick={() => setMobileOpen(false)}
+                  className="rounded-lg px-3 py-2.5 text-sm font-medium text-slate-200"
+                >
+                  Notifications
                 </Link>
                 {isAdmin && (
                   <Link

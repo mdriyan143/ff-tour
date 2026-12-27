@@ -32,7 +32,7 @@ export default function LoginPage() {
       ) {
         router.push("/admin");
       } else {
-        router.push("/dashboard");
+        router.push("/tournaments");
       }
     } catch (err) {
       setError(err instanceof ApiError ? err.message : "Invalid credentials");

@@ -9,6 +9,7 @@ import {
   Wallet,
   Users,
   Settings,
+  MessageCircle,
   ArrowLeft,
   ShieldAlert,
   Menu,
@@ -62,7 +63,8 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
     { href: "/admin/tournaments", label: "Tournaments & Matches", icon: Trophy },
     { href: "/admin/finance", label: "Finance & Payouts", icon: Wallet },
     { href: "/admin/users", label: "Users & Teams", icon: Users },
-    { href: "/admin/settings", label: "Modes, Scoring & Support", icon: Settings },
+    { href: "/admin/support", label: "Support Inbox", icon: MessageCircle },
+    { href: "/admin/settings", label: "Modes & Scoring", icon: Settings },
   ];
 
   return (
@@ -128,7 +130,7 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
       </aside>
 
       {/* Main Content */}
-      <div className="flex flex-1 flex-col">
+      <div className="flex min-w-0 flex-1 flex-col">
         <header className="flex h-16 items-center justify-between border-b border-obsidian-800 bg-obsidian-900/60 px-4 lg:px-8">
           <button
             className="rounded-lg border border-obsidian-700 p-2 lg:hidden"

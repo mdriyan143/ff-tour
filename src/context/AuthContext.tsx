@@ -1,6 +1,7 @@
 "use client";
 
 import React, { createContext, useContext, useEffect, useState, useCallback } from "react";
+import { useQueryClient } from "@tanstack/react-query";
 import {
   ApiError,
   apiFetch,
@@ -54,6 +55,7 @@ const ADMIN_ROLES = [
 ];
 
 export function AuthProvider({ children }: { children: React.ReactNode }) {
+  const queryClient = useQueryClient();
   const [user, setUser] = useState<AuthUser | null>(null);
   const [profile, setProfile] = useState<UserProfile | null>(null);
   const [isLoading, setIsLoading] = useState(true);
@@ -94,6 +96,8 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       skipAuth: true,
       body: JSON.stringify({ emailOrUsername, password }),
     });
+    // Never show another account's cached balance or messages
+    queryClient.clear();
     setStoredTokens(data.accessToken, data.refreshToken);
     setUser(data.user);
     setProfile(data.user.profile || null);
@@ -111,6 +115,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       // Ignore logout network errors
     } finally {
       clearStoredTokens();
+      queryClient.clear();
       setUser(null);
       setProfile(null);
     }

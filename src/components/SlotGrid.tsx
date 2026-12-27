@@ -60,7 +60,7 @@ export function SlotGrid({
   return (
     <div className="space-y-5">
       {/* Live authoritative counters */}
-      <div className="grid grid-cols-2 gap-3 sm:grid-cols-5">
+      <div className="grid grid-cols-3 gap-2 sm:grid-cols-5 sm:gap-3">
         <div className="rounded-xl border border-white/[0.07] bg-obsidian-950/70 p-3.5">
           <p className="text-[11px] font-semibold uppercase tracking-wider text-slate-400">
             Total Slots

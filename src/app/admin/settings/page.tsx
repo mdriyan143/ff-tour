@@ -30,14 +30,6 @@ export default function AdminSettingsPage() {
       >("/admin/scoring-profiles"),
   });
 
-  const { data: tickets = [] } = useQuery({
-    queryKey: ["admin-support"],
-    queryFn: () =>
-      apiFetch<
-        { _id: string; ticketCode: string; subject: string; status: string }[]
-      >("/admin/support"),
-  });
-
   const toggleMode = async (id: string, isEnabled: boolean) => {
     await apiFetch(`/game-modes/${id}`, {
       method: "PATCH",
@@ -53,7 +45,7 @@ export default function AdminSettingsPage() {
           Platform Settings &amp; Modes
         </h1>
         <p className="text-xs text-slate-400">
-          Configure Free Fire game modes, scoring profiles, and support tickets.
+          Configure Free Fire game modes and scoring profiles.
         </p>
       </div>
 
@@ -109,26 +101,6 @@ export default function AdminSettingsPage() {
         </div>
       </div>
 
-      {/* Support Tickets */}
-      <div className="rounded-xl border border-obsidian-800 bg-obsidian-900 p-6">
-        <h2 className="font-display text-lg font-bold text-white">
-          Recent Support Tickets
-        </h2>
-        <div className="mt-4 space-y-2">
-          {tickets.map((t) => (
-            <div
-              key={t._id}
-              className="flex items-center justify-between rounded-lg border border-obsidian-800 bg-obsidian-950 px-4 py-3 text-xs"
-            >
-              <div>
-                <span className="font-mono text-ember-400">{t.ticketCode}</span>{" "}
-                <span className="font-semibold text-white">{t.subject}</span>
-              </div>
-              <span className="capitalize text-slate-300">{t.status}</span>
-            </div>
-          ))}
-        </div>
-      </div>
     </div>
   );
 }
