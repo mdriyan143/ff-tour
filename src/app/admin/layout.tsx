@@ -77,9 +77,7 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
       >
         <div className="flex h-16 items-center justify-between border-b border-obsidian-800 px-5">
           <div>
-            <span className="font-display text-base font-bold text-white">
-              FF TOUR <span className="text-tactical-400">ADMIN</span>
-            </span>
+            <img src="/logo.jpg" alt="E SPORTS Hub admin" width={600} height={122} className="h-auto w-36 rounded-md" />
             <p className="text-[10px] uppercase tracking-wider text-slate-400">
               {user.role.replace(/_/g, " ")}
             </p>

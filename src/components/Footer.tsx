@@ -3,7 +3,6 @@
 import React from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { Crosshair } from "lucide-react";
 
 export function Footer() {
   const pathname = usePathname();
@@ -13,10 +12,7 @@ export function Footer() {
     <footer className="border-t border-obsidian-800 bg-obsidian-950 py-12 text-sm text-slate-400">
       <div className="mx-auto grid max-w-7xl gap-8 px-4 sm:grid-cols-2 sm:px-6 lg:grid-cols-4 lg:px-8">
         <div>
-          <div className="flex items-center gap-2 text-white">
-            <Crosshair className="h-5 w-5 text-ember-500" />
-            <span className="font-display text-base font-bold">FF TOUR BD</span>
-          </div>
+          <img src="/logo.jpg" alt="E SPORTS Hub" width={600} height={122} className="h-auto w-44 rounded-md" />
           <p className="mt-3 text-xs leading-relaxed text-slate-400">
             Bangladesh&apos;s competitive Free Fire tournament platform. Verified
             lobbies, anti-overbooking slot engine, and transparent BDT prize

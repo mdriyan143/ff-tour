@@ -4,7 +4,6 @@ import React, { useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import {
-  Crosshair,
   Trophy,
   LayoutDashboard,
   ShieldAlert,
@@ -39,18 +38,14 @@ export function Navbar() {
   return (
     <header className="sticky top-0 z-40 border-b border-white/[0.07] bg-obsidian-950/85 backdrop-blur-xl">
       <div className="mx-auto flex h-16 max-w-7xl items-center justify-between gap-2 px-4 sm:px-6 lg:px-8">
-        <Link href="/" className="group flex items-center gap-3">
-          <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-gradient-to-br from-ember-500 to-ember-600 shadow-lg shadow-ember-500/20 transition-transform group-hover:scale-105">
-            <Crosshair className="h-5 w-5 text-white" />
-          </div>
-          <div className="leading-none">
-            <span className="hidden min-[400px]:inline font-display text-lg font-bold tracking-tight text-white">
-              FF TOUR <span className="text-ember-500">BD</span>
-            </span>
-            <p className="mt-0.5 hidden sm:block text-[10px] font-semibold uppercase tracking-[0.18em] text-slate-400">
-              Bangladesh Esports
-            </p>
-          </div>
+        <Link href="/" className="flex min-w-0 items-center">
+          <img
+            src="/logo.jpg"
+            alt="E SPORTS Hub"
+            width={600}
+            height={122}
+            className="h-auto w-full max-w-[150px] rounded-md sm:max-w-[180px]"
+          />
         </Link>
 
         <nav className="hidden items-center gap-1 md:flex">
