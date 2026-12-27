@@ -73,6 +73,20 @@ function PlayerDashboard() {
     setTab(TABS.find((t) => t === requestedTab) ?? "matches");
   }, [requestedTab]);
 
+  const [walletMsg, setWalletMsg] = useState<{ type: "success" | "error"; text: string } | null>(null);
+
+  // Result shown when SSLCommerz sends the player back
+  const paymentResult = useSearchParams().get("payment");
+  useEffect(() => {
+    const messages: Record<string, { type: "success" | "error"; text: string }> = {
+      success: { type: "success", text: "Payment successful. Your balance has been added." },
+      review: { type: "success", text: "Payment received and waiting for verification." },
+      failed: { type: "error", text: "Payment failed. No balance was added." },
+      cancelled: { type: "error", text: "Payment cancelled." },
+    };
+    if (paymentResult && messages[paymentResult]) setWalletMsg(messages[paymentResult]);
+  }, [paymentResult]);
+
   // Room credential modal/inline state
   const [roomSecrets, setRoomSecrets] = useState<
     Record<string, { roomId?: string; roomPassword?: string; error?: string }>
@@ -87,7 +101,6 @@ function PlayerDashboard() {
   const [wdAmount, setWdAmount] = useState("100");
   const [wdMethod, setWdMethod] = useState("bkash");
   const [wdAccount, setWdAccount] = useState("");
-  const [walletMsg, setWalletMsg] = useState<{ type: "success" | "error"; text: string } | null>(null);
 
   // Team creation state
   const [teamName, setTeamName] = useState("");
@@ -209,6 +222,14 @@ function PlayerDashboard() {
     e.preventDefault();
     setWalletMsg(null);
     try {
+      if (depProvider === "sslcommerz") {
+        const { url } = await apiFetch<{ url: string }>("/payments/sslcommerz/init", {
+          method: "POST",
+          body: JSON.stringify({ amount: Number(depAmount) }),
+        });
+        window.location.assign(url);
+        return;
+      }
       await apiFetch("/wallet/deposit-request", {
         method: "POST",
         body: JSON.stringify({
@@ -456,7 +477,7 @@ function PlayerDashboard() {
               className="rounded-xl border border-obsidian-800 bg-obsidian-900 p-5 space-y-3"
             >
               <h3 className="font-display text-base font-bold text-white">
-                Deposit BDT (bKash / Nagad)
+                Deposit BDT
               </h3>
               <select
                 value={depProvider}
@@ -476,26 +497,30 @@ function PlayerDashboard() {
                 onChange={(e) => setDepAmount(e.target.value)}
                 className="w-full rounded-lg border border-obsidian-700 bg-obsidian-950 px-3 py-2 text-xs text-white"
               />
-              <input
-                type="text"
-                required
-                placeholder="Transaction ID (TrxID)"
-                value={depTrxId}
-                onChange={(e) => setDepTrxId(e.target.value)}
-                className="w-full rounded-lg border border-obsidian-700 bg-obsidian-950 px-3 py-2 font-mono text-xs text-white"
-              />
-              <input
-                type="text"
-                placeholder="Sender Phone (01XXXXXXXXX)"
-                value={depPhone}
-                onChange={(e) => setDepPhone(e.target.value)}
-                className="w-full rounded-lg border border-obsidian-700 bg-obsidian-950 px-3 py-2 text-xs text-white"
-              />
+              {depProvider !== "sslcommerz" && (
+                <>
+                  <input
+                    type="text"
+                    required
+                    placeholder="Transaction ID (TrxID)"
+                    value={depTrxId}
+                    onChange={(e) => setDepTrxId(e.target.value)}
+                    className="w-full rounded-lg border border-obsidian-700 bg-obsidian-950 px-3 py-2 font-mono text-xs text-white"
+                  />
+                  <input
+                    type="text"
+                    placeholder="Sender Phone (01XXXXXXXXX)"
+                    value={depPhone}
+                    onChange={(e) => setDepPhone(e.target.value)}
+                    className="w-full rounded-lg border border-obsidian-700 bg-obsidian-950 px-3 py-2 text-xs text-white"
+                  />
+                </>
+              )}
               <button
                 type="submit"
                 className="w-full rounded-lg bg-ember-500 py-2.5 text-xs font-bold text-white hover:bg-ember-600"
               >
-                Submit Deposit Request
+                {depProvider === "sslcommerz" ? "Pay Now" : "Submit Deposit Request"}
               </button>
             </form>
 
