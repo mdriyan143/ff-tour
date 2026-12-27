@@ -101,6 +101,7 @@ export default function TournamentDetailPage() {
   const { data, isLoading, error } = useQuery({
     queryKey: ["tournament-detail", slug],
     queryFn: () => apiFetch<TournamentDetailResponse>(`/tournaments/${slug}`),
+    refetchInterval: 30_000,
   });
 
   useEffect(() => {
@@ -127,7 +128,7 @@ export default function TournamentDetailPage() {
         }))
       );
     }
-  }, [data?.tournament, profile]);
+  }, [data?.tournament?._id, data?.tournament?.teamSize, profile]);
 
   const { data: slotData } = useQuery({
     queryKey: ["match-slots", selectedMatchId],
@@ -138,6 +139,8 @@ export default function TournamentDetailPage() {
         slots: SlotItem[];
       }>(`/slots/match/${selectedMatchId}`),
     enabled: Boolean(selectedMatchId),
+    // The hosting cannot hold a live connection, so check again every few seconds
+    refetchInterval: 15_000,
   });
 
   const { data: myTeams = [] } = useQuery({

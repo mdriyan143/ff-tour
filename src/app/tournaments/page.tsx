@@ -51,6 +51,7 @@ function TournamentList() {
     queryKey: ["tournaments", search, mode, type, isFree, status],
     queryFn: () =>
       apiFetch<TournamentCardItem[]>(`/tournaments?${queryParams.toString()}`),
+    refetchInterval: 60_000,
   });
 
   return (

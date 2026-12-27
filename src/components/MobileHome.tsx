@@ -4,8 +4,9 @@ import React, { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { useQuery } from "@tanstack/react-query";
 import { Bomb, Crosshair, Gift, Headset, Megaphone, Swords, Trophy, Users, Wallet } from "lucide-react";
-import { apiFetch } from "@/lib/api";
+import { apiFetch, formatBDT, formatDhakaDate } from "@/lib/api";
 import { useAuth } from "@/context/AuthContext";
+import type { TournamentCardItem } from "@/components/TournamentCard";
 
 const BANNERS = [
   {
@@ -94,7 +95,8 @@ export function MobileHome() {
   const { data: tournaments = [] } = useQuery({
     queryKey: ["home-mode-counts"],
     queryFn: () =>
-      apiFetch<{ gameModeCode: string; status: string; entryFee: number }[]>("/tournaments?limit=100"),
+      apiFetch<TournamentCardItem[]>("/tournaments?limit=100"),
+    refetchInterval: 60_000,
   });
   const { data: announcements = [] } = useQuery({
     queryKey: ["home-announcements"],
@@ -102,6 +104,10 @@ export function MobileHome() {
   });
 
   const open = tournaments.filter((t) => !FINISHED.includes(t.status));
+  // Soonest first, so the next match to join is at the top
+  const upcoming = open
+    .filter((t) => Date.parse(t.startsAt) > Date.now())
+    .sort((a, b) => Date.parse(a.startsAt) - Date.parse(b.startsAt)).slice(0, 8);
   const notice = announcements.slice(0, 3).map((a) => a.title).join("   •   ") || DEFAULT_NOTICE;
   const cards = [
     ...modes.map((m) => ({
@@ -135,6 +141,37 @@ export function MobileHome() {
           <p className="marquee inline-block text-sm font-semibold text-slate-100">{notice}</p>
         </div>
       </div>
+
+      {upcoming.length > 0 && (
+        <section className="space-y-2">
+          <div className="flex items-center justify-between">
+            <h2 className="font-display text-lg font-bold text-white">Upcoming Matches</h2>
+            <Link href="/tournaments" className="py-2 pl-3 text-sm font-semibold text-ember-400">
+              See all
+            </Link>
+          </div>
+          {upcoming.map((t) => (
+            <Link
+              key={t._id}
+              href={`/tournaments/${t.slug}`}
+              className="flex items-center gap-3 rounded-2xl border border-obsidian-700 bg-obsidian-900 p-3 active:scale-[0.98]"
+            >
+              <div className="min-w-0 flex-1">
+                <p className="truncate text-sm font-bold text-white">{t.title}</p>
+                <p className="mt-1 text-xs text-slate-400">{formatDhakaDate(t.startsAt)}</p>
+                <p className="mt-1 text-xs text-slate-400">
+                  {t.map}
+                  {t.slotSummary && ` • ${t.slotSummary.availableSlots} slots left`}
+                </p>
+              </div>
+              <div className="shrink-0 text-right">
+                <p className="text-sm font-bold text-emerald-400">{t.entryFee === 0 ? "FREE" : formatBDT(t.entryFee)}</p>
+                <span className="mt-2 inline-block rounded-lg bg-ember-500 px-4 py-2 text-xs font-bold text-white">Join</span>
+              </div>
+            </Link>
+          ))}
+        </section>
+      )}
 
       <h2 className="pt-1 text-center font-display text-xl font-bold tracking-wide text-white">FREE FIRE</h2>
       {isLoading && <div className="h-40 animate-pulse rounded-2xl bg-obsidian-900" />}
