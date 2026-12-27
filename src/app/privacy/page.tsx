@@ -7,7 +7,7 @@ export default function PrivacyPage() {
         Privacy Policy
       </h1>
       <p>
-        FF TOUR BD collects only the account, Free Fire UID, and payment
+        E SPORTS Hub collects only the account, Free Fire UID, and payment
         verification details necessary to operate tournaments, prevent duplicate
         accounts, and disburse BDT prize winnings securely.
       </p>

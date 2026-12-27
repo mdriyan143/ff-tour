@@ -30,7 +30,7 @@ export default function AnnouncementsPage() {
             Announcements &amp; Notices
           </h1>
           <p className="text-sm text-slate-400">
-            Official updates from FF TOUR BD tournament administrators.
+            Official updates from E SPORTS Hub tournament administrators.
           </p>
         </div>
       </div>

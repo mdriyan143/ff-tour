@@ -7,7 +7,7 @@ export default function TermsPage() {
         Terms &amp; Conditions
       </h1>
       <p>
-        Participation in FF TOUR BD events requires accurate Free Fire UID
+        Participation in E SPORTS Hub events requires accurate Free Fire UID
         registration, fair play without third-party hacks or emulators (unless
         explicitly permitted), and adherence to Asia/Dhaka match schedules.
       </p>

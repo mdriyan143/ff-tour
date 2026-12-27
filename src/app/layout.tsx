@@ -6,7 +6,7 @@ import { Footer } from "@/components/Footer";
 import { BottomNav } from "@/components/BottomNav";
 
 export const metadata: Metadata = {
-  title: "FF TOUR BD — Bangladesh Free Fire Esports & Tournament Platform",
+  title: "E SPORTS Hub — Bangladesh Free Fire Esports & Tournament Platform",
   description:
     "Compete in verified Free Fire Solo, Duo, Squad, Clash Squad & Championship tournaments in Bangladesh with live slot booking and instant BDT wallet payouts.",
 };

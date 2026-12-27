@@ -41,7 +41,7 @@ export default function NewTournamentWizardPage() {
     structureType: "single_match",
     gameModeId: "",
     map: "Bermuda",
-    organizerName: "FF TOUR BD Official",
+    organizerName: "E SPORTS Hub Official",
     lobbyCount: 1,
     slotsPerLobby: 48,
     allowManualSlotSelection: false,

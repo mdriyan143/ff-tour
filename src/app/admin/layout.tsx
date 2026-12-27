@@ -38,7 +38,7 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
           Admin Access Required
         </h1>
         <p className="mt-2 text-sm text-slate-400">
-          You must sign in with an authorized staff account to access FF TOUR BD Admin.
+          You must sign in with an authorized staff account to access E SPORTS Hub Admin.
         </p>
         <div className="mt-6 flex gap-3">
           <Link

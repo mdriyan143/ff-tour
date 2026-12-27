@@ -51,7 +51,7 @@ export default function LoginPage() {
           <h1 className="font-display text-2xl font-bold text-white">Sign In</h1>
         </div>
         <p className="mt-2 text-xs text-slate-400">
-          Access your FF TOUR BD player hub, room credentials, and wallet.
+          Access your E SPORTS Hub player hub, room credentials, and wallet.
         </p>
 
         <form onSubmit={handleSubmit} className="mt-6 space-y-4">
@@ -97,7 +97,7 @@ export default function LoginPage() {
         </form>
 
         <p className="mt-6 text-center text-xs text-slate-400">
-          New to FF TOUR BD?{" "}
+          New to E SPORTS Hub?{" "}
           <Link href="/register" className="font-semibold text-ember-400 hover:underline">
             Create player account
           </Link>

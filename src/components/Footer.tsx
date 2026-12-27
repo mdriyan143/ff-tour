@@ -84,7 +84,7 @@ export function Footer() {
         </div>
       </div>
       <div className="mx-auto mt-10 max-w-7xl border-t border-obsidian-800/80 px-4 pt-6 text-center text-xs text-slate-500">
-        © {new Date().getFullYear()} FF TOUR BD. All times in Asia/Dhaka (BST).
+        © {new Date().getFullYear()} E SPORTS Hub. All times in Asia/Dhaka (BST).
       </div>
     </footer>
   );
