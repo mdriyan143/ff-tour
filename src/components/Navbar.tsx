@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import {
@@ -8,20 +8,33 @@ import {
   LayoutDashboard,
   ShieldAlert,
   Bell,
-  Menu,
-  X,
   LogOut,
   Wallet,
 } from "lucide-react";
+import { useQuery } from "@tanstack/react-query";
 import { useAuth } from "@/context/AuthContext";
 import { useWallet } from "@/lib/useWallet";
-import { formatBDT } from "@/lib/api";
+import { apiFetch, formatBDT } from "@/lib/api";
 
 export function Navbar() {
   const pathname = usePathname();
   const { user, isAdmin, logout } = useAuth();
   const [mobileOpen, setMobileOpen] = useState(false);
   const { data: wallet } = useWallet();
+  const { data: notifications } = useQuery({
+    queryKey: ["notification-count"],
+    queryFn: () => apiFetch<{ unreadCount: number }>("/notifications"),
+    enabled: Boolean(user),
+    refetchInterval: 30_000,
+  });
+
+  // The bottom bar's Menu button opens this menu
+  useEffect(() => {
+    const toggle = () => setMobileOpen((open) => !open);
+    window.addEventListener("toggle-menu", toggle);
+    return () => window.removeEventListener("toggle-menu", toggle);
+  }, []);
+  useEffect(() => setMobileOpen(false), [pathname]);
 
   if (pathname?.startsWith("/admin")) {
     return null;
@@ -33,6 +46,7 @@ export function Navbar() {
     { href: "/leaderboard", label: "Leaderboard" },
     { href: "/announcements", label: "Announcements" },
     { href: "/help", label: "Rules & FAQ" },
+    { href: "/support", label: "Support" },
   ];
 
   return (
@@ -144,11 +158,14 @@ export function Navbar() {
                 {wallet ? formatBDT(wallet.availableBalance) : "৳…"}
               </Link>
               <Link
-                href="/dashboard"
-                aria-label="Profile"
-                className="flex h-10 w-10 items-center justify-center rounded-full bg-obsidian-800 text-sm font-bold uppercase text-white"
+                href="/dashboard?tab=notifications"
+                aria-label="Notifications"
+                className="relative flex h-10 w-10 items-center justify-center rounded-full border border-obsidian-700 text-slate-200"
               >
-                {user.username[0]}
+                <Bell className="h-5 w-5" />
+                {Boolean(notifications?.unreadCount) && (
+                  <span className="absolute right-2 top-2 h-2.5 w-2.5 rounded-full bg-ember-500" />
+                )}
               </Link>
             </>
           ) : (
@@ -156,18 +173,11 @@ export function Navbar() {
               Sign In
             </Link>
           )}
-          <button
-            className="flex h-10 w-10 items-center justify-center rounded-full border border-obsidian-700 text-slate-300"
-            onClick={() => setMobileOpen(!mobileOpen)}
-            aria-label="Toggle menu"
-          >
-            {mobileOpen ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
-          </button>
         </div>
       </div>
 
       {mobileOpen && (
-        <div className="border-t border-obsidian-700 bg-obsidian-900 px-4 py-4 md:hidden">
+        <div className="max-h-[calc(100dvh-8rem)] overflow-y-auto border-t border-obsidian-700 bg-obsidian-900 px-4 py-4 md:hidden">
           <div className="flex flex-col gap-1.5">
             {navLinks.map((link) => (
               <Link

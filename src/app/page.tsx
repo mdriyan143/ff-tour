@@ -15,6 +15,7 @@ import {
   KeyRound,
   Gamepad2,
 } from "lucide-react";
+import { MobileHome } from "@/components/MobileHome";
 import { apiFetch, formatBDT, formatDhakaDate } from "@/lib/api";
 import { TournamentCard, type TournamentCardItem } from "@/components/TournamentCard";
 
@@ -75,7 +76,11 @@ export default function HomePage() {
   const freeMatches = tournaments.filter((t) => t.entryFee === 0).slice(0, 3);
 
   return (
-    <div className="space-y-20 pb-20">
+    <>
+    <div className="md:hidden">
+      <MobileHome />
+    </div>
+    <div className="hidden space-y-20 pb-20 md:block">
       {/* Esports Hero */}
       <section className="relative overflow-hidden border-b border-white/[0.06] bg-gradient-to-b from-obsidian-900 via-obsidian-950 to-obsidian-950 py-16 sm:py-24">
         <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_at_top_right,_rgba(249,115,22,0.16),_transparent_55%)]" />
@@ -347,5 +352,6 @@ export default function HomePage() {
         </div>
       </section>
     </div>
+    </>
   );
 }
