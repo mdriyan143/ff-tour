@@ -602,7 +602,9 @@ export default function TournamentDetailPage() {
             )}
 
             <button
-              type="submit"
+              // Visitors go straight to sign in, without filling the form first
+              type={user ? "submit" : "button"}
+              onClick={user ? undefined : () => router.push(`/login?redirect=/tournaments/${slug}`)}
               disabled={regLoading}
               className="flex w-full items-center justify-center gap-2 rounded-xl bg-ember-500 py-3 text-sm font-bold text-white shadow-lg shadow-ember-500/20 transition hover:bg-ember-600 disabled:opacity-50"
             >
