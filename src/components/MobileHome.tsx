@@ -7,6 +7,7 @@ import { Bomb, Crosshair, Gift, Headset, Megaphone, Swords, Trophy, Users, Walle
 import { apiFetch, formatBDT, formatDhakaDate } from "@/lib/api";
 import { useAuth } from "@/context/AuthContext";
 import type { TournamentCardItem } from "@/components/TournamentCard";
+import { BookedRoom, useMyBookings } from "@/components/MatchCard";
 
 const BANNERS = [
   {
@@ -86,6 +87,33 @@ function Banners() {
   );
 }
 
+function UpcomingMatch({ t }: { t: TournamentCardItem }) {
+  const bookings = useMyBookings(t.slug);
+  return (
+    <div className="space-y-3 rounded-2xl border border-obsidian-700 bg-obsidian-900 p-3">
+      <Link href={`/tournaments/${t.slug}`} className="flex items-center gap-3 active:scale-[0.98]">
+        <div className="min-w-0 flex-1">
+          <p className="truncate text-sm font-bold text-white">{t.title}</p>
+          <p className="mt-1 text-xs text-slate-400">{formatDhakaDate(t.startsAt)}</p>
+          <p className="mt-1 text-xs text-slate-400">
+            {t.map}
+            {t.slotSummary && ` • ${t.slotSummary.availableSlots} slots left`}
+          </p>
+        </div>
+        <div className="shrink-0 text-right">
+          <p className="text-sm font-bold text-emerald-400">{t.entryFee === 0 ? "FREE" : formatBDT(t.entryFee)}</p>
+          <span
+            className={`mt-2 inline-block rounded-lg px-4 py-2 text-xs font-bold text-white ${bookings.length ? "bg-emerald-600" : "bg-ember-500"}`}
+          >
+            {bookings.length ? "Booked" : "Join"}
+          </span>
+        </div>
+      </Link>
+      <BookedRoom bookings={bookings} />
+    </div>
+  );
+}
+
 export function MobileHome() {
   const { user, profile } = useAuth();
   const { data: modes = [], isLoading } = useQuery({
@@ -151,24 +179,7 @@ export function MobileHome() {
             </Link>
           </div>
           {upcoming.map((t) => (
-            <Link
-              key={t._id}
-              href={`/tournaments/${t.slug}`}
-              className="flex items-center gap-3 rounded-2xl border border-obsidian-700 bg-obsidian-900 p-3 active:scale-[0.98]"
-            >
-              <div className="min-w-0 flex-1">
-                <p className="truncate text-sm font-bold text-white">{t.title}</p>
-                <p className="mt-1 text-xs text-slate-400">{formatDhakaDate(t.startsAt)}</p>
-                <p className="mt-1 text-xs text-slate-400">
-                  {t.map}
-                  {t.slotSummary && ` • ${t.slotSummary.availableSlots} slots left`}
-                </p>
-              </div>
-              <div className="shrink-0 text-right">
-                <p className="text-sm font-bold text-emerald-400">{t.entryFee === 0 ? "FREE" : formatBDT(t.entryFee)}</p>
-                <span className="mt-2 inline-block rounded-lg bg-ember-500 px-4 py-2 text-xs font-bold text-white">Join</span>
-              </div>
-            </Link>
+            <UpcomingMatch key={t._id} t={t} />
           ))}
         </section>
       )}

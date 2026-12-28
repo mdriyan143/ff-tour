@@ -5,6 +5,7 @@ import Link from "next/link";
 import { useQuery } from "@tanstack/react-query";
 import { KeyRound, Trophy } from "lucide-react";
 import { apiFetch, formatBDT, formatDhakaDate } from "@/lib/api";
+import { useAuth } from "@/context/AuthContext";
 import { cardClass, Countdown, CopyButton, useNow } from "@/components/ui";
 
 export interface Booking {
@@ -75,6 +76,41 @@ function Room({ matchId, releaseAt }: { matchId: string; releaseAt: string }) {
         </div>
       ))}
     </div>
+  );
+}
+
+/** The signed-in player's running bookings in one tournament. */
+export function useMyBookings(slug: string) {
+  const { user } = useAuth();
+  const { data } = useQuery({
+    queryKey: ["player-dashboard"],
+    queryFn: () => apiFetch<{ registrations: Booking[] }>("/users/dashboard"),
+    enabled: Boolean(user),
+    refetchInterval: 30_000,
+  });
+  if (!user) return [];
+  return (data?.registrations ?? []).filter(
+    (b) => b.tournamentId?.slug === slug && ["confirmed", "checked_in"].includes(b.status) && !isFinished(b)
+  );
+}
+
+/** Slot number, room ID and password, shown where the player booked. */
+export function BookedRoom({ bookings }: { bookings: Booking[] }) {
+  return (
+    <>
+      {bookings.map(
+        (b) =>
+          b.matchId && (
+            <div key={b._id} className="space-y-1">
+              <p className="text-xs font-semibold text-emerald-300">
+                বুক করা হয়েছে{b.slotNumber ? ` • স্লট #${b.slotNumber}` : ""}
+                {bookings.length > 1 ? ` • ${b.matchId.title}` : ""}
+              </p>
+              <Room matchId={b.matchId._id} releaseAt={b.matchId.credentialReleaseTime} />
+            </div>
+          )
+      )}
+    </>
   );
 }
 

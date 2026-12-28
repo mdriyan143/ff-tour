@@ -3,27 +3,28 @@ import React from "react";
 export default function HelpPage() {
   const faqs = [
     {
-      q: "How does slot booking work?",
-      a: "When you register for a free match or pay with your wallet, an atomic database lock assigns your unique slot immediately. For gateway payments, your slot is temporarily reserved for 10 minutes until payment is verified.",
+      q: "কিভাবে স্লট বুক করবো?",
+      a: "ম্যাচ বেছে নিয়ে Join চাপুন। লগইন করে রেজিস্টার করুন। ফ্রি ম্যাচ হলে সাথে সাথে স্লট পাবেন। পেইড ম্যাচ হলে ওয়ালেট থেকে এন্ট্রি ফি কেটে স্লট দেওয়া হবে।",
     },
     {
-      q: "When do I receive the Custom Room ID and Password?",
-      a: "Room credentials are published by the tournament admin and automatically unlocked in your Player Dashboard only at the configured release time (typically 15 minutes before match start).",
+      q: "রুম আইডি ও পাসওয়ার্ড কখন পাবো?",
+      a: "সাধারণত ম্যাচ শুরুর ১৫ মিনিট আগে, অ্যাডমিন পাবলিশ করার পর। বুক করা থাকলে ম্যাচের Join বাটনের সাথে এবং My Matches পেজে দেখতে পাবেন।",
     },
     {
-      q: "How do bKash / Nagad deposits and withdrawals work?",
-      a: "Submit your TrxID in the Wallet tab of your dashboard. Our Finance Admin verifies the reference and credits your wallet ledger. Withdrawals to bKash, Nagad, or Rocket are processed from your available balance.",
+      q: "বিকাশ / নগদ দিয়ে টাকা যোগ ও উত্তোলন কিভাবে করবো?",
+      a: "Wallet → Add Money থেকে Send Money করে Transaction ID (TrxID) জমা দিন। অ্যাডমিন যাচাই করলে ব্যালেন্স যোগ হবে। টাকা তুলতে Wallet → Withdraw থেকে বিকাশ, নগদ বা রকেট নম্বর দিন।",
     },
     {
-      q: "What happens if a match is cancelled?",
-      a: "If an organizer cancels a match or you cancel before the allowed deadline, 100% of your paid entry fee is automatically refunded to your wallet ledger.",
+      q: "ম্যাচ বাতিল হলে কী হবে?",
+      a: "আয়োজক ম্যাচ বাতিল করলে, অথবা আপনি নির্ধারিত সময়ের আগে বাতিল করলে, পুরো এন্ট্রি ফি আপনার ওয়ালেটে ফেরত যাবে।",
     },
   ];
+
 
   return (
     <div className="mx-auto max-w-4xl px-4 py-12 sm:px-6 lg:px-8">
       <h1 className="font-display text-3xl font-bold text-white">
-        Help, Rules &amp; FAQ
+        সাহায্য, নিয়ম ও প্রশ্নোত্তর
       </h1>
       <div className="mt-8 space-y-4">
         {faqs.map((f) => (

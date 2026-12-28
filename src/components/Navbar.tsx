@@ -45,7 +45,7 @@ export function Navbar() {
     { href: "/tournaments", label: "Tournaments" },
     { href: "/leaderboard", label: "Leaderboard" },
     { href: "/announcements", label: "Announcements" },
-    { href: "/help", label: "Rules & FAQ" },
+    { href: "/help", label: "নিয়ম ও প্রশ্নোত্তর" },
     { href: "/support", label: "Support" },
   ];
 

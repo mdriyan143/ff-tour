@@ -18,6 +18,7 @@ import { apiFetch, ApiError, formatBDT, formatDhakaDate } from "@/lib/api";
 import { useAuth } from "@/context/AuthContext";
 import Link from "next/link";
 import { Countdown } from "@/components/ui";
+import { BookedRoom, useMyBookings } from "@/components/MatchCard";
 import { SlotGrid, type SlotItem, type SlotSummary } from "@/components/SlotGrid";
 
 interface TournamentDetailResponse {
@@ -156,6 +157,8 @@ export default function TournamentDetailPage() {
     enabled: Boolean(user),
   });
 
+  const myBookings = useMyBookings(slug);
+
   // Real-time Socket.IO slot updates
   useEffect(() => {
     if (!selectedMatchId) return;
@@ -290,12 +293,16 @@ export default function TournamentDetailPage() {
           <Countdown target={tournament.startsAt} label="Starts in" done="Already started" />
         </div>
 
+        <div className="mt-3 space-y-3 empty:hidden">
+          <BookedRoom bookings={myBookings} />
+        </div>
+
         {booked && (
           <Link
             href="/matches"
             className="mt-3 flex min-h-12 items-center justify-center rounded-xl bg-emerald-600 px-4 py-3 text-center text-sm font-bold leading-snug text-white"
           >
-            You are booked. See room ID &amp; password
+            You are booked. See My Matches
           </Link>
         )}
 

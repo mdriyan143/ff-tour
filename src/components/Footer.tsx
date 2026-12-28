@@ -67,7 +67,7 @@ export function Footer() {
           <ul className="mt-3 space-y-2 text-xs">
             <li>
               <Link href="/help" className="hover:text-ember-400">
-                FAQ & Scoring Rules
+                নিয়ম ও প্রশ্নোত্তর
               </Link>
             </li>
             <li>

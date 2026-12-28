@@ -5,6 +5,7 @@ import Link from "next/link";
 import { Calendar, Users, Trophy, MapPin, ArrowRight } from "lucide-react";
 import { formatBDT, formatDhakaDate } from "@/lib/api";
 import type { SlotSummary } from "./SlotGrid";
+import { BookedRoom, useMyBookings } from "./MatchCard";
 
 export interface TournamentCardItem {
   _id: string;
@@ -36,6 +37,7 @@ const STATUS_BADGE: Record<string, string> = {
 
 export function TournamentCard({ tournament }: { tournament: TournamentCardItem }) {
   const summary = tournament.slotSummary;
+  const bookings = useMyBookings(tournament.slug);
   const fillPercent =
     summary && summary.totalSlots > 0
       ? Math.min(
@@ -157,11 +159,13 @@ export function TournamentCard({ tournament }: { tournament: TournamentCardItem 
           </span>
         </div>
 
+        <BookedRoom bookings={bookings} />
+
         <Link
           href={`/tournaments/${tournament.slug}`}
           className="flex w-full items-center justify-center gap-2 rounded-xl bg-obsidian-800 py-2.5 text-xs font-bold text-white transition-all group-hover:bg-ember-500"
         >
-          View Slots &amp; Register
+          {bookings.length ? "Booked • View match" : <>View Slots &amp; Register</>}
           <ArrowRight className="h-3.5 w-3.5 transition-transform group-hover:translate-x-0.5" />
         </Link>
       </div>
