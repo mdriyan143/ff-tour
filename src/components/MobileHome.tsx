@@ -183,7 +183,12 @@ export function MobileHome() {
             className="overflow-hidden rounded-2xl border border-obsidian-700 bg-obsidian-900 active:scale-[0.98]"
           >
             <div className={`flex aspect-[4/3] items-center justify-center bg-gradient-to-br ${color}`}>
-              <Icon className="h-16 w-16 text-white/90" strokeWidth={1.5} />
+              {key in MODE_STYLE || key === "free" ? (
+                // eslint-disable-next-line @next/next/no-img-element
+                <img src={`/banners/${key}.svg`} alt="" className="h-full w-full object-cover" />
+              ) : (
+                <Icon className="h-16 w-16 text-white/90" strokeWidth={1.5} />
+              )}
             </div>
             <div className="p-3">
               <p className="text-sm font-bold uppercase leading-snug text-white">{name}</p>
