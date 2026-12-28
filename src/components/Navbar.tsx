@@ -9,6 +9,8 @@ import {
   ShieldAlert,
   Bell,
   LogOut,
+  Menu,
+  X,
   Wallet,
 } from "lucide-react";
 import { useQuery } from "@tanstack/react-query";
@@ -28,12 +30,6 @@ export function Navbar() {
     refetchInterval: 30_000,
   });
 
-  // The bottom bar's Menu button opens this menu
-  useEffect(() => {
-    const toggle = () => setMobileOpen((open) => !open);
-    window.addEventListener("toggle-menu", toggle);
-    return () => window.removeEventListener("toggle-menu", toggle);
-  }, []);
   useEffect(() => setMobileOpen(false), [pathname]);
 
   if (pathname?.startsWith("/admin")) {
@@ -52,7 +48,16 @@ export function Navbar() {
   return (
     <header className="sticky top-0 z-40 border-b border-white/[0.07] bg-obsidian-950/85 backdrop-blur-xl">
       <div className="mx-auto flex h-16 max-w-7xl items-center justify-between gap-2 px-4 sm:px-6 lg:px-8">
-        <Link href="/" className="flex min-w-0 items-center">
+        <button
+          type="button"
+          onClick={() => setMobileOpen((open) => !open)}
+          aria-label="Menu"
+          aria-expanded={mobileOpen}
+          className="-ml-2 flex h-10 w-10 shrink-0 items-center justify-center rounded-lg text-slate-200 md:hidden"
+        >
+          {mobileOpen ? <X className="h-6 w-6" /> : <Menu className="h-6 w-6" />}
+        </button>
+        <Link href="/" className="mr-auto flex min-w-0 items-center md:mr-0">
           <img
             src="/logo.jpg"
             alt="E SPORTS Hub"
