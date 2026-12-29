@@ -65,7 +65,14 @@ export function Navbar() {
             alt="E SPORTS Hub"
             width={600}
             height={122}
-            className="h-auto w-full max-w-[150px] rounded-md sm:max-w-[180px]"
+            className="logo-dark h-auto w-full max-w-[150px] rounded-md sm:max-w-[180px]"
+          />
+          <img
+            src="/logo-light.png"
+            alt="E SPORTS Hub"
+            width={600}
+            height={122}
+            className="logo-light h-auto w-full max-w-[150px] rounded-md sm:max-w-[180px]"
           />
         </Link>
 

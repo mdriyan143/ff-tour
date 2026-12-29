@@ -122,6 +122,9 @@ textarea:focus-visible {
   outline-offset: 2px;
 }
 
+/* One logo per mode */
+html:not(.light) .logo-light,
+html.light .logo-dark,
 html.light .card-fade {
   display: none;
 }

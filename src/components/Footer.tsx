@@ -12,7 +12,8 @@ export function Footer() {
     <footer className="border-t border-obsidian-800 bg-obsidian-950 py-12 text-sm text-slate-400">
       <div className="mx-auto grid max-w-7xl gap-8 px-4 sm:grid-cols-2 sm:px-6 lg:grid-cols-4 lg:px-8">
         <div>
-          <img src="/logo.jpg" alt="E SPORTS Hub" width={600} height={122} className="h-auto w-44 rounded-md" />
+          <img src="/logo.jpg" alt="E SPORTS Hub" width={600} height={122} className="logo-dark h-auto w-44 rounded-md" />
+          <img src="/logo-light.png" alt="E SPORTS Hub" width={600} height={122} className="logo-light h-auto w-44 rounded-md" />
           <p className="mt-3 text-xs leading-relaxed text-slate-400">
             Bangladesh&apos;s competitive Free Fire tournament platform. Verified
             lobbies, anti-overbooking slot engine, and transparent BDT prize
