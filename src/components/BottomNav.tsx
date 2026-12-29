@@ -1,5 +1,6 @@
 "use client";
 
+import { t } from "@/lib/i18n";
 import React from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
@@ -24,7 +25,7 @@ export function BottomNav() {
       {!pathname.startsWith("/support") && (
         <Link
           href="/support"
-          aria-label="Support"
+          aria-label={t("Support")}
           className="fixed bottom-[calc(5rem+env(safe-area-inset-bottom))] right-4 z-40 flex h-14 w-14 items-center justify-center rounded-2xl bg-ember-500 text-white shadow-lg shadow-black/40"
         >
           <Headset className="h-7 w-7" />
@@ -42,7 +43,7 @@ export function BottomNav() {
                 className={`${itemClass} ${active ? "text-ember-400" : "text-slate-400"}`}
               >
                 <Icon className="h-5 w-5" />
-                {label}
+                {t(label)}
               </Link>
             );
           })}

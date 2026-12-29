@@ -1,5 +1,6 @@
 "use client";
 
+import { t } from "@/lib/i18n";
 import React, { useState } from "react";
 import { useQueryClient } from "@tanstack/react-query";
 import { apiFetch } from "@/lib/api";
@@ -63,9 +64,9 @@ function AddMoney() {
 
   return (
     <div className="mx-auto max-w-xl space-y-4 px-4 py-5">
-      <PageTitle title="Add Money" back="/wallet" />
+      <PageTitle title={t("Add Money")} back="/wallet" />
       <form onSubmit={submit} className="space-y-4">
-        <div className="grid grid-cols-3 gap-2" role="group" aria-label="Payment method">
+        <div className="grid grid-cols-3 gap-2" role="group" aria-label={t("Payment method")}>
           {METHODS.map((m) => (
             <button
               key={m.id}
@@ -79,14 +80,14 @@ function AddMoney() {
                 method.id === m.id ? "border-ember-500 bg-ember-500/15 text-ember-300" : "border-obsidian-700 text-slate-300"
               }`}
             >
-              {m.label}
+              {t(m.label)}
             </button>
           ))}
         </div>
 
         <div className={`${cardClass} space-y-3`}>
           <label className="block text-sm font-semibold text-slate-300" htmlFor="amount">
-            Amount (৳)
+            {t("Amount (৳)")}
           </label>
           <input
             id="amount"
@@ -119,22 +120,22 @@ function AddMoney() {
             {method.number ? (
               <div className="flex items-center justify-between gap-3">
                 <div>
-                  <p className="text-sm text-slate-400">1. Send Money to this {method.label} number</p>
+                  <p className="text-sm text-slate-400">{t("1. Send Money to this")}{" "}{t(method.label)}{" "}{t("number")}</p>
                   <p className="font-mono text-xl font-bold text-white">{method.number}</p>
                 </div>
-                <CopyButton value={method.number} label={`${method.label} number`} />
+                <CopyButton value={method.number} label={`${t(method.label)} ${t("number")}`} />
               </div>
             ) : (
               <p className="text-sm text-amber-300">
-                1. Ask Support for the {method.label} number, then Send Money to it.
+                {t("1. Ask Support for the")}{" "}{t(method.label)}{" "}{t("number, then Send Money to it.")}
               </p>
             )}
-            <p className="text-sm text-slate-400">2. Enter the Transaction ID from your {method.label} message.</p>
+            <p className="text-sm text-slate-400">{t("2. Enter the Transaction ID from your")}{" "}{t(method.label)}{" "}{t("message.")}</p>
             <input
               required
               minLength={4}
-              placeholder="Transaction ID (TrxID)"
-              aria-label="Transaction ID"
+              placeholder={t("Transaction ID (TrxID)")}
+              aria-label={t("Transaction ID")}
               autoCapitalize="characters"
               value={trxId}
               onChange={(e) => setTrxId(e.target.value)}
@@ -144,8 +145,8 @@ function AddMoney() {
               type="tel"
               inputMode="tel"
               minLength={6}
-              placeholder="Your number (01XXXXXXXXX)"
-              aria-label="Sender phone"
+              placeholder={t("Your number (01XXXXXXXXX)")}
+              aria-label={t("Sender phone")}
               value={phone}
               onChange={(e) => setPhone(e.target.value)}
               className={inputClass}
@@ -159,7 +160,7 @@ function AddMoney() {
           </p>
         )}
         <button type="submit" disabled={busy} className={primaryButton}>
-          {busy ? "Please wait…" : online ? `Pay ৳${amount || 0} now` : "Submit request"}
+          {busy ? t("Please wait…") : online ? `${t("Pay")} ৳${amount || 0} ${t("now")}` : t("Submit request")}
         </button>
       </form>
     </div>

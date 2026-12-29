@@ -1,5 +1,6 @@
 "use client";
 
+import { t } from "@/lib/i18n";
 import React, { useEffect, useState } from "react";
 import { useParams, useRouter } from "next/navigation";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
@@ -178,7 +179,7 @@ export default function TournamentDetailPage() {
   if (error) {
     return (
       <div className="mx-auto max-w-7xl px-4 py-20 text-center text-sm text-slate-400">
-        {error instanceof ApiError ? error.message : "Could not load this tournament."}
+        {error instanceof ApiError ? error.message : t("Could not load this tournament.")}
       </div>
     );
   }
@@ -277,7 +278,7 @@ export default function TournamentDetailPage() {
           </span>
           {tournament.isGuaranteedPrize && (
             <span className="rounded-md bg-emerald-500/15 px-2.5 py-1 text-xs font-semibold text-emerald-300">
-              Guaranteed Prize Pool
+              {t("Guaranteed Prize Pool")}
             </span>
           )}
         </div>
@@ -290,7 +291,7 @@ export default function TournamentDetailPage() {
         </p>
 
         <div className="mt-4">
-          <Countdown target={tournament.startsAt} label="Starts in" done="Already started" />
+          <Countdown target={tournament.startsAt} label={t("Starts in")} done={t("Already started")} />
         </div>
 
         <div className="mt-3 space-y-3 empty:hidden">
@@ -302,37 +303,37 @@ export default function TournamentDetailPage() {
             href="/matches"
             className="mt-3 flex min-h-12 items-center justify-center rounded-xl bg-emerald-600 px-4 py-3 text-center text-sm font-bold leading-snug text-white"
           >
-            You are booked. See My Matches
+            {t("You are booked. See My Matches")}
           </Link>
         )}
 
         <div className="mt-4 grid grid-cols-2 gap-2 sm:gap-4 lg:grid-cols-4">
           <div className="rounded-xl border border-obsidian-800 bg-obsidian-950/70 p-3 sm:p-4">
-            <p className="text-xs text-slate-400">Total Prize Pool</p>
+            <p className="text-xs text-slate-400">{t("Total Prize Pool")}</p>
             <p className="mt-1 flex items-center gap-1.5 font-mono text-xl font-bold text-amber-400">
               <Trophy className="h-5 w-5" />
               {formatBDT(tournament.totalPrizePool)}
             </p>
           </div>
           <div className="rounded-xl border border-obsidian-800 bg-obsidian-950/70 p-3 sm:p-4">
-            <p className="text-xs text-slate-400">Entry Fee</p>
+            <p className="text-xs text-slate-400">{t("Entry Fee")}</p>
             <p className="mt-1 font-mono text-xl font-bold text-white">
               {totalFee === 0 ? (
-                <span className="text-emerald-400">FREE</span>
+                <span className="text-emerald-400">{t("FREE")}</span>
               ) : (
                 formatBDT(totalFee)
               )}
             </p>
           </div>
           <div className="rounded-xl border border-obsidian-800 bg-obsidian-950/70 p-3 sm:p-4">
-            <p className="text-xs text-slate-400">Match Start (BST)</p>
+            <p className="text-xs text-slate-400">{t("Match Start (BST)")}</p>
             <p className="mt-1 flex items-center gap-1.5 text-sm font-semibold text-white">
               <Calendar className="h-4 w-4 text-ember-400" />
               {formatDhakaDate(tournament.startsAt)}
             </p>
           </div>
           <div className="rounded-xl border border-obsidian-800 bg-obsidian-950/70 p-3 sm:p-4">
-            <p className="text-xs text-slate-400">Map &amp; Organizer</p>
+            <p className="text-xs text-slate-400">{t("Map & Organizer")}</p>
             <p className="mt-1 flex items-center gap-1.5 text-sm font-semibold text-white">
               <MapPin className="h-4 w-4 text-tactical-400" />
               {tournament.map} • {tournament.organizerName}
@@ -369,10 +370,10 @@ export default function TournamentDetailPage() {
               <div>
                 <h2 className="flex items-center gap-2 font-display text-xl font-bold text-white">
                   <Users className="h-5 w-5 text-ember-400" />
-                  Live Lobby &amp; Slot Grid
+                  {t("Live Lobby & Slot Grid")}
                 </h2>
                 <p className="text-xs text-slate-400">
-                  Authoritative real-time slot availability for {activeMatch?.title}
+                  {t("Authoritative real-time slot availability for")}{" "}{activeMatch?.title}
                 </p>
               </div>
               {slotData?.lobbies && slotData.lobbies.length > 1 && (
@@ -381,7 +382,7 @@ export default function TournamentDetailPage() {
                   onChange={(e) => setSelectedLobbyId(e.target.value)}
                   className="rounded-lg border border-obsidian-700 bg-obsidian-950 px-3 py-1.5 text-xs text-white"
                 >
-                  <option value="all">All Lobbies</option>
+                  <option value="all">{t("All Lobbies")}</option>
                   {slotData.lobbies.map((l) => (
                     <option key={l._id} value={l._id}>
                       {l.name}
@@ -413,7 +414,7 @@ export default function TournamentDetailPage() {
             <div>
               <h2 className="flex items-center gap-2 font-display text-xl font-bold text-white">
                 <Shield className="h-5 w-5 text-tactical-400" />
-                Rules &amp; Scoring System
+                {t("Rules & Scoring System")}
               </h2>
               <p className="mt-2 whitespace-pre-line text-sm leading-relaxed text-slate-300">
                 {tournament.fullRules}
@@ -423,13 +424,13 @@ export default function TournamentDetailPage() {
             <div className="grid gap-4 border-t border-obsidian-800 pt-5 sm:grid-cols-2">
               <div>
                 <h3 className="text-xs font-bold uppercase tracking-wider text-slate-400">
-                  Scoring ({tournament.scoringSnapshot.profileName})
+                  {t("Scoring (")}{tournament.scoringSnapshot.profileName})
                 </h3>
                 <p className="mt-1.5 text-sm text-white">
                   <span className="font-mono font-bold text-ember-400">
-                    {tournament.scoringSnapshot.pointsPerKill} pt
+                    {tournament.scoringSnapshot.pointsPerKill}{" "}{t("pt")}
                   </span>{" "}
-                  per elimination
+                  {t("per elimination")}
                 </p>
                 <div className="mt-2 flex flex-wrap gap-1.5">
                   {Object.entries(tournament.scoringSnapshot.placementPoints || {}).map(
@@ -438,7 +439,7 @@ export default function TournamentDetailPage() {
                         key={rank}
                         className="rounded bg-obsidian-950 px-2 py-1 font-mono text-[11px] text-slate-300"
                       >
-                        #{rank}: {pts}pt
+                        #{rank}: {pts}{t("pt")}
                       </span>
                     )
                   )}
@@ -447,7 +448,7 @@ export default function TournamentDetailPage() {
 
               <div>
                 <h3 className="text-xs font-bold uppercase tracking-wider text-slate-400">
-                  Refund &amp; Cancellation Policy
+                  {t("Refund & Cancellation Policy")}
                 </h3>
                 <p className="mt-1.5 text-xs leading-relaxed text-slate-300">
                   {tournament.refundPolicy}
@@ -460,18 +461,18 @@ export default function TournamentDetailPage() {
           {standings.length > 0 && (
             <div className="rounded-2xl border border-obsidian-800 bg-obsidian-900 p-6">
               <h2 className="font-display text-xl font-bold text-white">
-                Official Standings
+                {t("Official Standings")}
               </h2>
               <div className="mt-4 overflow-x-auto">
                 <table className="w-full text-left text-xs">
                   <thead>
                     <tr className="border-b border-obsidian-800 text-slate-400">
                       <th className="py-2">#</th>
-                      <th className="py-2">Participant</th>
-                      <th className="py-2 text-right">Booyah</th>
-                      <th className="py-2 text-right">Kills</th>
-                      <th className="py-2 text-right">Total Pts</th>
-                      <th className="py-2 text-right">Prize</th>
+                      <th className="py-2">{t("Participant")}</th>
+                      <th className="py-2 text-right">{t("Booyah")}</th>
+                      <th className="py-2 text-right">{t("Kills")}</th>
+                      <th className="py-2 text-right">{t("Total Pts")}</th>
+                      <th className="py-2 text-right">{t("Prize")}</th>
                     </tr>
                   </thead>
                   <tbody className="divide-y divide-obsidian-800/60">
@@ -509,14 +510,14 @@ export default function TournamentDetailPage() {
             className="rounded-2xl border border-obsidian-700 bg-obsidian-900 p-6 space-y-4"
           >
             <h2 className="font-display text-xl font-bold text-white">
-              Register for Match
+              {t("Register for Match")}
             </h2>
 
             {tournament.allowManualSlotSelection && (
               <div className="rounded-lg border border-tactical-500/30 bg-tactical-500/10 p-3 text-xs text-tactical-300">
                 {selectedSlotId
-                  ? "Manual slot selected! Click Register to claim it."
-                  : "Tip: Click any green slot in the grid to pick your preferred slot."}
+                  ? t("Manual slot selected! Click Register to claim it.")
+                  : t("Tip: Click any green slot in the grid to pick your preferred slot.")}
               </div>
             )}
 
@@ -525,17 +526,17 @@ export default function TournamentDetailPage() {
                 {myTeams.length > 0 && (
                   <div>
                     <label className="block text-xs font-medium text-slate-300">
-                      Select Existing Team (Optional)
+                      {t("Select Existing Team (Optional)")}
                     </label>
                     <select
                       value={selectedTeamId}
                       onChange={(e) => setSelectedTeamId(e.target.value)}
                       className="mt-1 w-full rounded-lg border border-obsidian-700 bg-obsidian-950 px-3 py-2 text-sm text-white"
                     >
-                      <option value="">Enter roster manually</option>
+                      <option value="">{t("Enter roster manually")}</option>
                       {myTeams.map((team) => (
                         <option key={team._id} value={team._id}>
-                          [{team.tag}] {team.name} ({team.members.length} members)
+                          [{team.tag}] {team.name} ({team.members.length}{" "}{t("members)")}
                         </option>
                       ))}
                     </select>
@@ -545,14 +546,14 @@ export default function TournamentDetailPage() {
                 {!selectedTeamId && (
                   <div className="space-y-2.5">
                     <p className="text-xs font-semibold text-slate-300">
-                      Roster ({tournament.teamSize} Players Required)
+                      {t("Roster (")}{tournament.teamSize}{" "}{t("Players Required)")}
                     </p>
                     {manualParticipants.map((p, idx) => (
                       <div key={idx} className="grid grid-cols-2 gap-2">
                         <input
                           type="text"
                           required
-                          placeholder={`Player ${idx + 1} IGN`}
+                          placeholder={`${t("Player")} ${idx + 1} IGN`}
                           value={p.inGameName}
                           onChange={(e) => {
                             const copy = [...manualParticipants];
@@ -565,7 +566,7 @@ export default function TournamentDetailPage() {
                           type="text"
                           required
                           pattern="[0-9]{6,15}"
-                          placeholder="FF UID (6-15 digits)"
+                          placeholder={t("FF UID (6-15 digits)")}
                           value={p.freeFireUid}
                           onChange={(e) => {
                             const copy = [...manualParticipants];
@@ -583,13 +584,13 @@ export default function TournamentDetailPage() {
 
             <div className="rounded-lg border border-obsidian-800 bg-obsidian-950 p-3 text-xs space-y-1">
               <div className="flex justify-between text-slate-400">
-                <span>Entry Fee</span>
+                <span>{t("Entry Fee")}</span>
                 <span className="font-mono font-bold text-white">
-                  {totalFee === 0 ? "FREE" : `${formatBDT(totalFee)} (from Wallet)`}
+                  {totalFee === 0 ? t("FREE") : `${formatBDT(totalFee)} (${t("from Wallet")})`}
                 </span>
               </div>
               <div className="flex justify-between text-slate-400">
-                <span>Deadline</span>
+                <span>{t("Deadline")}</span>
                 <span>{formatDhakaDate(tournament.registrationClosesAt)}</span>
               </div>
             </div>
@@ -621,16 +622,16 @@ export default function TournamentDetailPage() {
               {regLoading && <Loader2 className="h-4 w-4 animate-spin" />}
               {user
                 ? totalFee === 0
-                  ? "Confirm Free Registration"
-                  : `Pay ${formatBDT(totalFee)} & Confirm Slot`
-                : "Sign In to Register"}
+                  ? t("Confirm Free Registration")
+                  : `${t("Pay")} ${formatBDT(totalFee)} ${t("& Confirm Slot")}`
+                : t("Sign In to Register")}
             </button>
           </form>
 
           {/* Prize Breakdown */}
           <div className="order-first lg:order-none rounded-2xl border border-obsidian-800 bg-obsidian-900 p-6">
             <h3 className="font-display text-lg font-bold text-white">
-              Prize Distribution
+              {t("Prize Distribution")}
             </h3>
             <div className="mt-4 space-y-2.5">
               {tournament.prizeDistribution.map((p) => (
@@ -648,7 +649,7 @@ export default function TournamentDetailPage() {
               ))}
               {tournament.mvpAwardAmount > 0 && (
                 <div className="flex items-center justify-between rounded-lg border border-tactical-500/30 bg-tactical-500/5 px-3.5 py-2.5 text-sm">
-                  <span className="font-medium text-tactical-300">MVP Award</span>
+                  <span className="font-medium text-tactical-300">{t("MVP Award")}</span>
                   <span className="font-mono font-bold text-tactical-300">
                     {formatBDT(tournament.mvpAwardAmount)}
                   </span>

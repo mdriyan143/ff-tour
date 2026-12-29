@@ -1,5 +1,6 @@
 "use client";
 
+import { t } from "@/lib/i18n";
 import React from "react";
 
 export interface SlotItem {
@@ -63,7 +64,7 @@ export function SlotGrid({
       <div className="grid grid-cols-3 gap-2 sm:grid-cols-5 sm:gap-3">
         <div className="rounded-xl border border-white/[0.07] bg-obsidian-950/70 p-3.5">
           <p className="text-[11px] font-semibold uppercase tracking-wider text-slate-400">
-            Total Slots
+            {t("Total Slots")}
           </p>
           <p className="tabular-nums mt-1 font-mono text-xl font-bold text-white">
             {summary.totalSlots}
@@ -71,7 +72,7 @@ export function SlotGrid({
         </div>
         <div className="rounded-xl border border-ember-500/30 bg-ember-500/10 p-3.5">
           <p className="text-[11px] font-semibold uppercase tracking-wider text-ember-300">
-            Booked
+            {t("Booked")}
           </p>
           <p className="tabular-nums mt-1 font-mono text-xl font-bold text-ember-200">
             {summary.bookedSlots}
@@ -79,7 +80,7 @@ export function SlotGrid({
         </div>
         <div className="rounded-xl border border-amber-500/30 bg-amber-500/10 p-3.5">
           <p className="text-[11px] font-semibold uppercase tracking-wider text-amber-300">
-            Reserved
+            {t("Reserved")}
           </p>
           <p className="tabular-nums mt-1 font-mono text-xl font-bold text-amber-200">
             {summary.reservedSlots}
@@ -87,7 +88,7 @@ export function SlotGrid({
         </div>
         <div className="rounded-xl border border-emerald-500/30 bg-emerald-500/10 p-3.5">
           <p className="text-[11px] font-semibold uppercase tracking-wider text-emerald-300">
-            Available
+            {t("Available")}
           </p>
           <p className="tabular-nums mt-1 font-mono text-xl font-bold text-emerald-200">
             {summary.availableSlots}
@@ -95,7 +96,7 @@ export function SlotGrid({
         </div>
         <div className="rounded-xl border border-white/[0.07] bg-obsidian-950/70 p-3.5">
           <p className="text-[11px] font-semibold uppercase tracking-wider text-slate-400">
-            Waitlist
+            {t("Waitlist")}
           </p>
           <p className="tabular-nums mt-1 font-mono text-xl font-bold text-slate-200">
             {summary.waitlistCount}
@@ -106,19 +107,19 @@ export function SlotGrid({
       {/* Accessible Legend */}
       <div className="flex flex-wrap items-center gap-4 rounded-xl border border-white/[0.05] bg-obsidian-950/50 px-3.5 py-2.5 text-xs text-slate-300">
         <span className="flex items-center gap-1.5">
-          <span className="h-2.5 w-2.5 rounded-full bg-emerald-400" /> Available
+          <span className="h-2.5 w-2.5 rounded-full bg-emerald-400" />{" "}{t("Available")}
         </span>
         <span className="flex items-center gap-1.5">
-          <span className="h-2.5 w-2.5 rounded-full bg-amber-400" /> Reserved (Pending)
+          <span className="h-2.5 w-2.5 rounded-full bg-amber-400" />{" "}{t("Reserved (Pending)")}
         </span>
         <span className="flex items-center gap-1.5">
-          <span className="h-2.5 w-2.5 rounded-full bg-ember-500" /> Booked
+          <span className="h-2.5 w-2.5 rounded-full bg-ember-500" />{" "}{t("Booked")}
         </span>
         <span className="flex items-center gap-1.5">
-          <span className="h-2.5 w-2.5 rounded-full bg-tactical-400" /> Checked In
+          <span className="h-2.5 w-2.5 rounded-full bg-tactical-400" />{" "}{t("Checked In")}
         </span>
         <span className="flex items-center gap-1.5">
-          <span className="h-2.5 w-2.5 rounded-full bg-slate-600" /> Blocked
+          <span className="h-2.5 w-2.5 rounded-full bg-slate-600" />{" "}{t("Blocked")}
         </span>
       </div>
 

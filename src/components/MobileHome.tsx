@@ -1,5 +1,6 @@
 "use client";
 
+import { t } from "@/lib/i18n";
 import React, { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { useQuery } from "@tanstack/react-query";
@@ -12,28 +13,28 @@ import { BookedRoom, useMyBookings } from "@/components/MatchCard";
 const BANNERS = [
   {
     href: "/tournaments",
-    title: "কিভাবে টুর্নামেন্ট ম্যাচ এ জয়েন করবেন?",
-    text: "১. ম্যাচ বেছে নিন  ২. স্লট বুক করুন  ৩. রুম আইডি নিন",
+    title: "How do I join a tournament match?",
+    text: "1. Pick a match  2. Book a slot  3. Get the Room ID",
     icon: Trophy,
     color: "from-emerald-600 to-emerald-950",
   },
   {
     href: "/wallet/add",
-    title: "ওয়ালেটে টাকা যোগ করুন",
-    text: "বিকাশ বা নগদ দিয়ে অ্যাড মানি করুন",
+    title: "Add money to your wallet",
+    text: "Add money with bKash or Nagad",
     icon: Wallet,
     color: "from-ember-500 to-rose-900",
   },
   {
     href: "/support",
-    title: "কোনো সমস্যা হচ্ছে?",
-    text: "সাপোর্টে মেসেজ দিন, এডমিন রিপ্লাই দেবে",
+    title: "Having a problem?",
+    text: "Message Support and an admin will reply",
     icon: Headset,
     color: "from-indigo-600 to-slate-900",
   },
 ];
 
-const DEFAULT_NOTICE = "সকল রুলস পড়ে তারপর ম্যাচ এ জয়েন করুন।";
+const DEFAULT_NOTICE = "Read all the rules before joining a match.";
 
 const MODE_STYLE: Record<string, { color: string; icon: typeof Trophy }> = {
   br_solo: { color: "from-sky-500 to-blue-900", icon: Crosshair },
@@ -73,8 +74,8 @@ function Banners() {
             className={`relative flex aspect-[2/1] w-full shrink-0 snap-center flex-col justify-center overflow-hidden bg-gradient-to-br ${color} p-5`}
           >
             <Icon className="absolute -bottom-4 -right-4 h-32 w-32 text-white/15" />
-            <h2 className="relative text-2xl font-extrabold leading-snug text-white">{title}</h2>
-            <p className="relative mt-2 text-sm font-medium text-white/85">{text}</p>
+            <h2 className="relative text-2xl font-extrabold leading-snug text-white">{t(title)}</h2>
+            <p className="relative mt-2 text-sm font-medium text-white/85">{t(text)}</p>
           </Link>
         ))}
       </div>
@@ -87,25 +88,25 @@ function Banners() {
   );
 }
 
-function UpcomingMatch({ t }: { t: TournamentCardItem }) {
-  const bookings = useMyBookings(t.slug);
+function UpcomingMatch({ item }: { item: TournamentCardItem }) {
+  const bookings = useMyBookings(item.slug);
   return (
     <div className="space-y-3 rounded-2xl border border-obsidian-700 bg-obsidian-900 p-3">
-      <Link href={`/tournaments/${t.slug}`} className="flex items-center gap-3 active:scale-[0.98]">
+      <Link href={`/tournaments/${item.slug}`} className="flex items-center gap-3 active:scale-[0.98]">
         <div className="min-w-0 flex-1">
-          <p className="truncate text-sm font-bold text-white">{t.title}</p>
-          <p className="mt-1 text-xs text-slate-400">{formatDhakaDate(t.startsAt)}</p>
+          <p className="truncate text-sm font-bold text-white">{item.title}</p>
+          <p className="mt-1 text-xs text-slate-400">{formatDhakaDate(item.startsAt)}</p>
           <p className="mt-1 text-xs text-slate-400">
-            {t.map}
-            {t.slotSummary && ` • ${t.slotSummary.availableSlots} slots left`}
+            {item.map}
+            {item.slotSummary && ` • ${item.slotSummary.availableSlots} ${t("slots left")}`}
           </p>
         </div>
         <div className="shrink-0 text-right">
-          <p className="text-sm font-bold text-emerald-400">{t.entryFee === 0 ? "FREE" : formatBDT(t.entryFee)}</p>
+          <p className="text-sm font-bold text-emerald-400">{item.entryFee === 0 ? t("FREE") : formatBDT(item.entryFee)}</p>
           <span
             className={`mt-2 inline-block rounded-lg px-4 py-2 text-xs font-bold text-white ${bookings.length ? "bg-emerald-600" : "bg-ember-500"}`}
           >
-            {bookings.length ? "Booked" : "Join"}
+            {bookings.length ? t("Booked") : t("Join")}
           </span>
         </div>
       </Link>
@@ -136,7 +137,7 @@ export function MobileHome() {
   const upcoming = open
     .filter((t) => Date.parse(t.startsAt) > Date.now())
     .sort((a, b) => Date.parse(a.startsAt) - Date.parse(b.startsAt)).slice(0, 8);
-  const notice = announcements.slice(0, 3).map((a) => a.title).join("   •   ") || DEFAULT_NOTICE;
+  const notice = announcements.slice(0, 3).map((a) => a.title).join("   •   ") || t(DEFAULT_NOTICE);
   const cards = [
     ...modes.map((m) => ({
       key: m.code,
@@ -158,12 +159,12 @@ export function MobileHome() {
   return (
     <div className="mx-auto max-w-xl space-y-4 px-4 py-4">
       <p className="truncate text-lg font-bold text-white">
-        Welcome{user ? `, ${profile?.fullName || user.username}` : " to E SPORTS Hub"}
+        {t("Welcome")}{user ? `, ${profile?.fullName || user.username}` : ` ${t("to E SPORTS Hub")}`}
       </p>
       <Banners />
       <div className="flex items-center gap-3 overflow-hidden rounded-xl border border-ember-500/30 bg-ember-500/10 px-3 py-2.5">
         <span className="flex shrink-0 items-center gap-1 text-sm font-bold text-ember-400">
-          <Megaphone className="h-4 w-4" /> নোটিশঃ
+          <Megaphone className="h-4 w-4" /> {t("Notice:")}
         </span>
         <div className="min-w-0 flex-1 overflow-hidden whitespace-nowrap">
           <p className="marquee inline-block text-sm font-semibold text-slate-100">{notice}</p>
@@ -173,13 +174,13 @@ export function MobileHome() {
       {upcoming.length > 0 && (
         <section className="space-y-2">
           <div className="flex items-center justify-between">
-            <h2 className="font-display text-lg font-bold text-white">Upcoming Matches</h2>
+            <h2 className="font-display text-lg font-bold text-white">{t("Upcoming Matches")}</h2>
             <Link href="/tournaments" className="py-2 pl-3 text-sm font-semibold text-ember-400">
-              See all
+              {t("See all")}
             </Link>
           </div>
           {upcoming.map((t) => (
-            <UpcomingMatch key={t._id} t={t} />
+            <UpcomingMatch key={t._id} item={t} />
           ))}
         </section>
       )}
@@ -197,9 +198,9 @@ export function MobileHome() {
               <Icon className="h-16 w-16 text-white/90" strokeWidth={1.5} />
             </div>
             <div className="p-3">
-              <p className="text-sm font-bold uppercase leading-snug text-white">{name}</p>
+              <p className="text-sm font-bold uppercase leading-snug text-white">{key === "free" ? t("Free Matches") : name}</p>
               <p className="mt-1 text-xs text-slate-400">
-                {count ? `${count} match${count > 1 ? "es" : ""} found` : "No matches yet"}
+                {count ? `${count} ${t("matches found")}` : t("No matches yet")}
               </p>
             </div>
           </Link>

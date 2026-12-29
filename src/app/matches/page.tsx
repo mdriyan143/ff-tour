@@ -1,5 +1,6 @@
 "use client";
 
+import { t } from "@/lib/i18n";
 import React, { useState } from "react";
 import Link from "next/link";
 import { useQuery } from "@tanstack/react-query";
@@ -30,7 +31,7 @@ function Matches() {
 
   return (
     <div className="mx-auto max-w-xl space-y-4 px-4 py-5">
-      <PageTitle title="My Matches" />
+      <PageTitle title={t("My Matches")} />
       <div className="grid grid-cols-2 gap-1 rounded-xl bg-obsidian-900 p-1">
         {(["upcoming", "history"] as const).map((v) => (
           <button
@@ -40,7 +41,7 @@ function Matches() {
               view === v ? "bg-ember-500 text-white" : "text-slate-400"
             }`}
           >
-            {v}
+            {t(v)}
           </button>
         ))}
       </div>
@@ -49,11 +50,11 @@ function Matches() {
       {data && list.length === 0 && (
         <div className={`${cardClass} space-y-4 text-center`}>
           <p className="text-slate-300">
-            {view === "upcoming" ? "You have no booked match." : "No finished matches yet."}
+            {view === "upcoming" ? t("You have no booked match.") : t("No finished matches yet.")}
           </p>
           {view === "upcoming" && (
             <Link href="/tournaments" className={primaryButton}>
-              Find a tournament
+              {t("Find a tournament")}
             </Link>
           )}
         </div>

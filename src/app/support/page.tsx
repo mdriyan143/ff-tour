@@ -1,5 +1,6 @@
 "use client";
 
+import { t } from "@/lib/i18n";
 import React from "react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { apiFetch } from "@/lib/api";
@@ -23,7 +24,7 @@ function SupportChat() {
 
   return (
     <div className="mx-auto flex h-[calc(100dvh-8rem-env(safe-area-inset-bottom))] max-w-xl flex-col gap-3 px-3 py-3 md:h-[calc(100dvh-4rem)]">
-      <PageTitle title="Support" />
+      <PageTitle title={t("Support")} />
       <Chat
         messages={data}
         me="player"

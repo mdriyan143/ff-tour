@@ -1,5 +1,6 @@
 "use client";
 
+import { t } from "@/lib/i18n";
 import React, { Suspense } from "react";
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
@@ -64,7 +65,7 @@ function WalletHome() {
 
   return (
     <div className="mx-auto max-w-xl space-y-4 px-4 py-5">
-      <PageTitle title="Wallet" />
+      <PageTitle title={t("Wallet")} />
       {result && (
         <p
           role="status"
@@ -74,14 +75,14 @@ function WalletHome() {
               : "border-rose-500/40 bg-rose-500/10 text-rose-300"
           }`}
         >
-          {result[1]}
+          {t(result[1])}
         </p>
       )}
       <div className={`${cardClass} text-center`}>
-        <p className="text-sm text-slate-400">Available balance</p>
+        <p className="text-sm text-slate-400">{t("Available balance")}</p>
         <p className="mt-1 font-mono text-4xl font-bold text-emerald-400">{formatBDT(wallet?.availableBalance ?? 0)}</p>
         <p className="mt-2 text-xs text-slate-400">
-          On hold {formatBDT(wallet?.lockedBalance ?? 0)} · Prize won {formatBDT(wallet?.totalPrizeWon ?? 0)}
+          {t("On hold")}{" "}{formatBDT(wallet?.lockedBalance ?? 0)}{" "}{t("· Prize won")}{" "}{formatBDT(wallet?.totalPrizeWon ?? 0)}
         </p>
       </div>
       <div className="grid grid-cols-2 gap-3">
@@ -90,31 +91,31 @@ function WalletHome() {
           className="flex min-h-24 flex-col items-center justify-center gap-2 rounded-2xl bg-ember-500 font-bold text-white"
         >
           <ArrowDownToLine className="h-7 w-7" />
-          Add Money
+          {t("Add Money")}
         </Link>
         <Link
           href="/wallet/withdraw"
           className="flex min-h-24 flex-col items-center justify-center gap-2 rounded-2xl bg-tactical-600 font-bold text-white"
         >
           <ArrowUpFromLine className="h-7 w-7" />
-          Withdraw
+          {t("Withdraw")}
         </Link>
       </div>
 
       {requests.length > 0 && (
         <section className={cardClass}>
-          <h2 className="font-display text-base font-bold text-white">Your requests</h2>
+          <h2 className="font-display text-base font-bold text-white">{t("Your requests")}</h2>
           <ul className="mt-2 divide-y divide-obsidian-800">
             {requests.map((r) => (
               <li key={r._id} className="flex items-center justify-between gap-3 py-3">
                 <div>
                   <p className="text-sm font-semibold text-white">
-                    {r.kind} {formatBDT(r.amount)}
+                    {t(r.kind)} {formatBDT(r.amount)}
                   </p>
                   <p className="text-xs text-slate-500">{formatDhakaDate(r.createdAt)}</p>
                 </div>
                 <span className="rounded-full bg-obsidian-700 px-3 py-1 text-xs font-semibold capitalize">
-                  {r.status}
+                  {t(r.status)}
                 </span>
               </li>
             ))}
@@ -123,13 +124,13 @@ function WalletHome() {
       )}
 
       <section className={cardClass}>
-        <h2 className="font-display text-base font-bold text-white">Balance history</h2>
-        {ledger.length === 0 && <p className="py-4 text-sm text-slate-400">No transactions yet.</p>}
+        <h2 className="font-display text-base font-bold text-white">{t("Balance history")}</h2>
+        {ledger.length === 0 && <p className="py-4 text-sm text-slate-400">{t("No transactions yet.")}</p>}
         <ul className="divide-y divide-obsidian-800">
           {ledger.map((item) => (
             <li key={item._id} className="flex items-center justify-between gap-3 py-3">
               <div>
-                <p className="text-sm font-semibold capitalize text-white">{item.type.replace(/_/g, " ")}</p>
+                <p className="text-sm font-semibold capitalize text-white">{t(item.type.replace(/_/g, " "))}</p>
                 <p className="text-xs text-slate-500">{formatDhakaDate(item.createdAt)}</p>
               </div>
               <span

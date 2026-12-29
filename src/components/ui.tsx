@@ -1,5 +1,6 @@
 "use client";
 
+import { t } from "@/lib/i18n";
 import React, { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { ArrowLeft, Check, Copy, Send } from "lucide-react";
@@ -51,14 +52,14 @@ export function CopyButton({ value, label }: { value: string; label: string }) {
   return (
     <button
       type="button"
-      aria-label={`Copy ${label}`}
+      aria-label={`${t("Copy")} ${label}`}
       onClick={async () => {
         try {
           await navigator.clipboard.writeText(value);
           setCopied(true);
           setTimeout(() => setCopied(false), 1500);
         } catch {
-          window.prompt(`Copy ${label}`, value);
+          window.prompt(`${t("Copy")} ${label}`, value);
         }
       }}
       className="flex h-11 w-11 shrink-0 items-center justify-center rounded-lg border border-obsidian-700 text-slate-200"
@@ -74,7 +75,7 @@ export function PageTitle({ title, back }: { title: string; back?: string }) {
       {back && (
         <Link
           href={back}
-          aria-label="Back"
+          aria-label={t("Back")}
           className="flex h-11 w-11 items-center justify-center rounded-xl border border-obsidian-800 bg-obsidian-900"
         >
           <ArrowLeft className="h-5 w-5" />
@@ -91,9 +92,9 @@ export function SignInGate({ children }: { children: React.ReactNode }) {
   if (!user) {
     return (
       <div className="mx-auto max-w-sm px-4 py-16 text-center">
-        <p className="mb-4 text-slate-300">Sign in to continue.</p>
+        <p className="mb-4 text-slate-300">{t("Sign in to continue.")}</p>
         <Link href="/login" className={primaryButton}>
-          Sign In
+          {t("Sign In")}
         </Link>
       </div>
     );
@@ -162,14 +163,14 @@ export function Chat({
           value={text}
           onChange={(e) => setText(e.target.value)}
           maxLength={1000}
-          placeholder="Write a message"
-          aria-label="Message"
+          placeholder={t("Write a message")}
+          aria-label={t("Message")}
           className={inputClass}
         />
         <button
           type="submit"
           disabled={sending || !text.trim()}
-          aria-label="Send"
+          aria-label={t("Send")}
           className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-ember-500 text-white disabled:opacity-40"
         >
           <Send className="h-5 w-5" />

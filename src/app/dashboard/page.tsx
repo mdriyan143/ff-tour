@@ -1,5 +1,6 @@
 "use client";
 
+import { t } from "@/lib/i18n";
 import React, { Suspense, useEffect, useState } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import Link from "next/link";
@@ -97,13 +98,13 @@ function PlayerDashboard() {
     return (
       <div className="mx-auto max-w-lg px-4 py-20 text-center">
         <h1 className="font-display text-2xl font-bold text-white">
-          Sign in to access your Player Dashboard
+          {t("Sign in to access your Player Dashboard")}
         </h1>
         <Link
           href="/login"
           className="mt-4 inline-block rounded-xl bg-ember-500 px-6 py-3 text-sm font-bold text-white"
         >
-          Sign In
+          {t("Sign In")}
         </Link>
       </div>
     );
@@ -137,7 +138,7 @@ function PlayerDashboard() {
               {dash?.profile?.inGameName || user.username}
             </h1>
             <p className="font-mono text-xs text-slate-400">
-              FF UID: {dash?.profile?.freeFireUid || "N/A"} • Referral:{" "}
+              {t("FF UID:")}{" "}{dash?.profile?.freeFireUid || "N/A"}{" "}{t("• Referral:")}{" "}
               <span className="text-tactical-400">{user.referralCode}</span>
             </p>
           </div>
@@ -147,7 +148,7 @@ function PlayerDashboard() {
           onClick={logout}
           className="min-h-11 rounded-xl border border-rose-500/40 px-4 text-sm font-semibold text-rose-300"
         >
-          Sign Out
+          {t("Sign Out")}
         </button>
       </div>
 
@@ -173,7 +174,7 @@ function PlayerDashboard() {
               }`}
             >
               <Icon className="h-4 w-4" />
-              {item.label}
+              {t(item.label)}
             </button>
           );
         })}
@@ -181,7 +182,7 @@ function PlayerDashboard() {
 
       {isAdmin && (
         <Link href="/admin" className="flex min-h-12 items-center justify-center rounded-xl border border-tactical-500/40 bg-tactical-500/10 font-bold text-tactical-400">
-          Open Admin Panel
+          {t("Open Admin Panel")}
         </Link>
       )}
 
@@ -192,12 +193,12 @@ function PlayerDashboard() {
             className="rounded-xl border border-obsidian-800 bg-obsidian-900 p-5 space-y-3"
           >
             <h3 className="font-display text-base font-bold text-white">
-              Create Squad / Duo Team
+              {t("Create Squad / Duo Team")}
             </h3>
             <input
               type="text"
               required
-              placeholder="Team Name (e.g. Dhaka Knights)"
+              placeholder={t("Team Name (e.g. Dhaka Knights)")}
               value={teamName}
               onChange={(e) => setTeamName(e.target.value)}
               className="w-full rounded-lg border border-obsidian-700 bg-obsidian-950 px-3 py-2 text-xs text-white"
@@ -206,7 +207,7 @@ function PlayerDashboard() {
               type="text"
               required
               maxLength={6}
-              placeholder="Tag (e.g. DHK)"
+              placeholder={t("Tag (e.g. DHK)")}
               value={teamTag}
               onChange={(e) => setTeamTag(e.target.value)}
               className="w-full rounded-lg border border-obsidian-700 bg-obsidian-950 px-3 py-2 text-xs uppercase text-white"
@@ -215,26 +216,26 @@ function PlayerDashboard() {
               type="submit"
               className="w-full rounded-lg bg-ember-500 py-2.5 text-xs font-bold text-white"
             >
-              Create Team
+              {t("Create Team")}
             </button>
           </form>
 
           <div className="space-y-4 lg:col-span-2">
-            {teams.map((t) => (
+            {teams.map((team) => (
               <div
-                key={t._id}
+                key={team._id}
                 className="rounded-xl border border-obsidian-800 bg-obsidian-900 p-5"
               >
                 <div className="flex items-center justify-between">
                   <h4 className="font-display text-lg font-bold text-white">
-                    [{t.tag}] {t.name}
+                    [{team.tag}] {team.name}
                   </h4>
                   <span className="rounded bg-obsidian-800 px-2.5 py-1 font-mono text-xs text-tactical-400">
-                    Invite: {t.inviteCode}
+                    {t("Invite:")}{" "}{team.inviteCode}
                   </span>
                 </div>
                 <div className="mt-3 grid gap-2 sm:grid-cols-2">
-                  {t.members.map((m) => (
+                  {team.members.map((m) => (
                     <div
                       key={m._id}
                       className="rounded-lg border border-obsidian-800 bg-obsidian-950 px-3 py-2 text-xs"

@@ -1,5 +1,6 @@
 "use client";
 
+import { t } from "@/lib/i18n";
 import React, { useEffect, useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
@@ -17,6 +18,7 @@ import { useQuery } from "@tanstack/react-query";
 import { useAuth } from "@/context/AuthContext";
 import { useWallet } from "@/lib/useWallet";
 import { apiFetch, formatBDT } from "@/lib/api";
+import { Toggles } from "@/components/Toggles";
 
 export function Navbar() {
   const pathname = usePathname();
@@ -41,19 +43,19 @@ export function Navbar() {
     { href: "/tournaments", label: "Tournaments" },
     { href: "/leaderboard", label: "Leaderboard" },
     { href: "/announcements", label: "Announcements" },
-    { href: "/help", label: "নিয়ম ও প্রশ্নোত্তর" },
+    { href: "/help", label: "Rules & FAQ" },
     { href: "/support", label: "Support" },
   ];
 
   return (
     <header className="sticky top-0 z-40 border-b border-white/[0.07] bg-obsidian-950/85 backdrop-blur-xl">
-      <div className="mx-auto flex h-16 max-w-7xl items-center justify-between gap-2 px-4 sm:px-6 lg:px-8">
+      <div className="mx-auto flex h-16 max-w-7xl items-center justify-between gap-1 px-3 sm:gap-2 sm:px-6 lg:px-8">
         <button
           type="button"
           onClick={() => setMobileOpen((open) => !open)}
-          aria-label="Menu"
+          aria-label={t("Menu")}
           aria-expanded={mobileOpen}
-          className="-ml-2 flex h-10 w-10 shrink-0 items-center justify-center rounded-lg text-slate-200 md:hidden"
+          className="-ml-1 flex h-10 w-8 shrink-0 items-center justify-center rounded-lg text-slate-200 md:hidden"
         >
           {mobileOpen ? <X className="h-6 w-6" /> : <Menu className="h-6 w-6" />}
         </button>
@@ -83,13 +85,14 @@ export function Navbar() {
                     : "text-slate-300 hover:bg-white/[0.04] hover:text-white"
                 }`}
               >
-                {link.label}
+                {t(link.label)}
               </Link>
             );
           })}
         </nav>
 
         <div className="hidden items-center gap-2.5 md:flex">
+          <Toggles />
           {user ? (
             <>
               {isAdmin && (
@@ -98,7 +101,7 @@ export function Navbar() {
                   className="inline-flex items-center gap-1.5 rounded-lg border border-tactical-500/40 bg-tactical-500/10 px-3 py-2 text-xs font-semibold text-tactical-300 transition hover:bg-tactical-500/20"
                 >
                   <ShieldAlert className="h-3.5 w-3.5" />
-                  Admin Panel
+                  {t("Admin Panel")}
                 </Link>
               )}
               <Link
@@ -117,16 +120,16 @@ export function Navbar() {
               </Link>
               <Link
                 href="/dashboard?tab=notifications"
-                aria-label="Notifications"
-                title="Notifications"
+                aria-label={t("Notifications")}
+                title={t("Notifications")}
                 className="rounded-lg border border-white/[0.08] bg-obsidian-850 p-2 text-slate-300 transition hover:border-white/20 hover:text-white"
               >
                 <Bell className="h-4 w-4" />
               </Link>
               <button
                 onClick={logout}
-                aria-label="Sign out"
-                title="Sign out"
+                aria-label={t("Sign out")}
+                title={t("Sign out")}
                 className="rounded-lg border border-white/[0.08] bg-obsidian-850 p-2 text-slate-400 transition hover:border-rose-500/30 hover:text-rose-400"
               >
                 <LogOut className="h-4 w-4" />
@@ -138,34 +141,35 @@ export function Navbar() {
                 href="/login"
                 className="rounded-lg px-4 py-2 text-sm font-semibold text-slate-300 transition hover:text-white"
               >
-                Sign In
+                {t("Sign In")}
               </Link>
               <Link
                 href="/register"
                 className="inline-flex items-center gap-2 rounded-xl bg-gradient-to-r from-ember-500 to-ember-600 px-4 py-2 text-sm font-bold text-white shadow-lg shadow-ember-500/20 transition hover:brightness-110"
               >
                 <Trophy className="h-4 w-4" />
-                Join Arena
+                {t("Join Arena")}
               </Link>
             </>
           )}
         </div>
 
-        <div className="flex items-center gap-2 md:hidden">
+        <div className="flex shrink-0 items-center gap-1 md:hidden">
+          <Toggles />
           {user ? (
             <>
               <Link
                 href="/wallet"
-                aria-label="Balance"
-                className="flex h-10 items-center gap-1.5 rounded-full border border-emerald-500/40 bg-emerald-500/10 px-3 font-mono text-sm font-bold text-emerald-300"
+                aria-label={t("Balance")}
+                className="flex h-10 items-center gap-1 rounded-full border border-emerald-500/40 bg-emerald-500/10 px-2 font-mono text-sm font-bold text-emerald-300"
               >
-                <Wallet className="h-4 w-4" />
+                <Wallet className="hidden h-4 w-4 min-[360px]:block" />
                 {wallet ? formatBDT(wallet.availableBalance) : "৳…"}
               </Link>
               <Link
                 href="/dashboard?tab=notifications"
-                aria-label="Notifications"
-                className="relative flex h-10 w-10 items-center justify-center rounded-full border border-obsidian-700 text-slate-200"
+                aria-label={t("Notifications")}
+                className="relative flex h-9 w-9 items-center justify-center rounded-full border border-obsidian-700 text-slate-200"
               >
                 <Bell className="h-5 w-5" />
                 {Boolean(notifications?.unreadCount) && (
@@ -174,8 +178,8 @@ export function Navbar() {
               </Link>
             </>
           ) : (
-            <Link href="/login" className="flex h-10 items-center rounded-full bg-ember-500 px-4 text-sm font-bold text-white">
-              Sign In
+            <Link href="/login" className="flex h-10 items-center rounded-full bg-ember-500 px-3 text-sm font-bold text-white">
+              {t("Sign In")}
             </Link>
           )}
         </div>
@@ -191,7 +195,7 @@ export function Navbar() {
                 onClick={() => setMobileOpen(false)}
                 className="rounded-lg px-3 py-2.5 text-sm font-medium text-slate-200 hover:bg-obsidian-800"
               >
-                {link.label}
+                {t(link.label)}
               </Link>
             ))}
             <div className="my-2 border-t border-obsidian-700" />
@@ -202,14 +206,14 @@ export function Navbar() {
                   onClick={() => setMobileOpen(false)}
                   className="rounded-lg bg-obsidian-800 px-3 py-2.5 text-sm font-semibold text-white"
                 >
-                  My Profile & Teams ({user.username})
+                  {t("My Profile & Teams (")}{user.username})
                 </Link>
                 <Link
                   href="/dashboard?tab=notifications"
                   onClick={() => setMobileOpen(false)}
                   className="rounded-lg px-3 py-2.5 text-sm font-medium text-slate-200"
                 >
-                  Notifications
+                  {t("Notifications")}
                 </Link>
                 {isAdmin && (
                   <Link
@@ -217,7 +221,7 @@ export function Navbar() {
                     onClick={() => setMobileOpen(false)}
                     className="rounded-lg bg-tactical-500/10 px-3 py-2.5 text-sm font-semibold text-tactical-400"
                   >
-                    Admin Dashboard
+                    {t("Admin Dashboard")}
                   </Link>
                 )}
                 <button
@@ -227,7 +231,7 @@ export function Navbar() {
                   }}
                   className="rounded-lg px-3 py-2.5 text-left text-sm font-medium text-rose-400"
                 >
-                  Sign Out
+                  {t("Sign Out")}
                 </button>
               </>
             ) : (
@@ -237,14 +241,14 @@ export function Navbar() {
                   onClick={() => setMobileOpen(false)}
                   className="flex-1 rounded-lg border border-obsidian-700 py-2.5 text-center text-sm font-medium text-white"
                 >
-                  Sign In
+                  {t("Sign In")}
                 </Link>
                 <Link
                   href="/register"
                   onClick={() => setMobileOpen(false)}
                   className="flex-1 rounded-lg bg-ember-500 py-2.5 text-center text-sm font-bold text-white"
                 >
-                  Register
+                  {t("Register")}
                 </Link>
               </div>
             )}

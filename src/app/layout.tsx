@@ -19,7 +19,15 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="en" className="dark">
+    <html lang="bn" className="dark" suppressHydrationWarning>
+      <head>
+        {/* Set the saved theme before the first paint, so light mode does not flash dark */}
+        <script
+          dangerouslySetInnerHTML={{
+            __html: `try{if(localStorage.getItem("theme")==="light")document.documentElement.classList.add("light")}catch(e){}`,
+          }}
+        />
+      </head>
       <body className="min-h-screen bg-obsidian-950 font-sans text-slate-100 antialiased selection:bg-ember-500/30 selection:text-white">
         <Providers>
           <div className="flex min-h-screen flex-col">

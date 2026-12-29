@@ -1,5 +1,6 @@
 "use client";
 
+import { t } from "@/lib/i18n";
 import React from "react";
 import Link from "next/link";
 import { Calendar, Users, Trophy, MapPin, ArrowRight } from "lucide-react";
@@ -59,13 +60,13 @@ export function TournamentCard({ tournament }: { tournament: TournamentCardItem 
     <div className="group flex flex-col justify-between overflow-hidden rounded-2xl border border-white/[0.08] bg-obsidian-900 shadow-lg shadow-black/25 transition-all duration-200 hover:-translate-y-1 hover:border-ember-500/45 hover:bg-obsidian-850">
       <div>
         {/* Tournament Artwork Banner */}
-        <div className="relative h-28 w-full overflow-hidden border-b border-white/[0.06] bg-obsidian-950">
+        <div className="on-color relative h-28 w-full overflow-hidden border-b border-white/[0.06] bg-obsidian-950">
           <img
             src={bannerSrc}
             alt={tournament.title}
             className="h-full w-full object-cover opacity-90 transition-transform duration-500 group-hover:scale-105"
           />
-          <div className="absolute inset-0 bg-gradient-to-t from-obsidian-900 via-transparent to-transparent" />
+          <div className="card-fade absolute inset-0 bg-gradient-to-t from-obsidian-900 via-transparent to-transparent" />
           <div className="absolute right-3 top-3 flex items-center gap-1.5">
             {tournament.status === "registration_open" && (
               <span className="inline-flex h-2 w-2 rounded-full bg-emerald-400 shadow-[0_0_8px_#34d399]" />
@@ -75,7 +76,7 @@ export function TournamentCard({ tournament }: { tournament: TournamentCardItem 
                 STATUS_BADGE[tournament.status] || "border-obsidian-700 bg-obsidian-800/80 text-slate-300"
               }`}
             >
-              {tournament.status.replace(/_/g, " ")}
+              {t(tournament.status.replace(/_/g, " "))}
             </span>
           </div>
         </div>
@@ -87,7 +88,7 @@ export function TournamentCard({ tournament }: { tournament: TournamentCardItem 
             </span>
             {tournament.structureType === "multi_round" && (
               <span className="rounded-md border border-tactical-500/20 bg-tactical-500/10 px-2 py-1 text-[11px] font-semibold text-tactical-300">
-                Multi-Round
+                {t("Multi-Round")}
               </span>
             )}
           </div>
@@ -104,7 +105,7 @@ export function TournamentCard({ tournament }: { tournament: TournamentCardItem 
           <div className="mt-4 grid grid-cols-2 gap-3 rounded-xl border border-white/[0.06] bg-obsidian-950/80 p-3.5">
           <div>
             <p className="text-[10px] font-semibold uppercase tracking-wider text-slate-400">
-              Prize Pool
+              {t("Prize Pool")}
             </p>
             <p className="tabular-nums mt-1 flex items-center gap-1.5 font-mono text-sm font-bold text-amber-400">
               <Trophy className="h-3.5 w-3.5 shrink-0" />
@@ -113,13 +114,13 @@ export function TournamentCard({ tournament }: { tournament: TournamentCardItem 
           </div>
           <div className="border-l border-white/[0.06] pl-3">
             <p className="text-[10px] font-semibold uppercase tracking-wider text-slate-400">
-              Entry Fee
+              {t("Entry Fee")}
             </p>
             <p className="tabular-nums mt-1 font-mono text-sm font-bold text-white">
               {tournament.entryFee === 0 ? (
-                <span className="text-emerald-400">FREE</span>
+                <span className="text-emerald-400">{t("FREE")}</span>
               ) : (
-                `${formatBDT(tournament.entryFee)} / ${tournament.entryFeeUnit}`
+                `${formatBDT(tournament.entryFee)} / ${t(tournament.entryFeeUnit)}`
               )}
             </p>
           </div>
@@ -133,10 +134,10 @@ export function TournamentCard({ tournament }: { tournament: TournamentCardItem 
             <div className="flex items-center justify-between text-xs">
               <span className="tabular-nums flex items-center gap-1.5 font-medium text-slate-300">
                 <Users className="h-3.5 w-3.5 text-slate-400" />
-                {summary.bookedSlots} / {summary.totalSlots} Booked
+                {summary.bookedSlots} / {summary.totalSlots}{" "}{t("Booked")}
               </span>
               <span className="tabular-nums font-mono font-bold text-emerald-400">
-                {summary.availableSlots} open
+                {summary.availableSlots}{" "}{t("open")}
               </span>
             </div>
             <div className="mt-2 h-1.5 w-full overflow-hidden rounded-full bg-obsidian-800">
@@ -165,7 +166,7 @@ export function TournamentCard({ tournament }: { tournament: TournamentCardItem 
           href={`/tournaments/${tournament.slug}`}
           className="flex w-full items-center justify-center gap-2 rounded-xl bg-obsidian-800 py-2.5 text-xs font-bold text-white transition-all group-hover:bg-ember-500"
         >
-          {bookings.length ? "Booked • View match" : <>View Slots &amp; Register</>}
+          {bookings.length ? t("Booked • View match") : <>{t("View Slots & Register")}</>}
           <ArrowRight className="h-3.5 w-3.5 transition-transform group-hover:translate-x-0.5" />
         </Link>
       </div>

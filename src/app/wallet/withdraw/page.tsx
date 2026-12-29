@@ -1,5 +1,6 @@
 "use client";
 
+import { t } from "@/lib/i18n";
 import React, { useState } from "react";
 import { useQueryClient } from "@tanstack/react-query";
 import { apiFetch, formatBDT } from "@/lib/api";
@@ -48,9 +49,9 @@ function Withdraw() {
 
   return (
     <div className="mx-auto max-w-xl space-y-4 px-4 py-5">
-      <PageTitle title="Withdraw" back="/wallet" />
+      <PageTitle title={t("Withdraw")} back="/wallet" />
       <form onSubmit={submit} className="space-y-4">
-        <div className="grid grid-cols-3 gap-2" role="group" aria-label="Withdraw method">
+        <div className="grid grid-cols-3 gap-2" role="group" aria-label={t("Withdraw method")}>
           {["bkash", "nagad", "rocket"].map((m) => (
             <button
               key={m}
@@ -61,13 +62,13 @@ function Withdraw() {
                 method === m ? "border-tactical-500 bg-tactical-500/15 text-tactical-400" : "border-obsidian-700 text-slate-300"
               }`}
             >
-              {m === "bkash" ? "bKash" : m[0].toUpperCase() + m.slice(1)}
+              {m === "bkash" ? t("bKash") : t(m[0].toUpperCase() + m.slice(1))}
             </button>
           ))}
         </div>
         <div className={`${cardClass} space-y-3`}>
           <p className="text-sm text-slate-400">
-            Available: <strong className="font-mono text-emerald-400">{formatBDT(balance)}</strong> · Minimum ৳50
+            {t("Available:")}{" "}<strong className="font-mono text-emerald-400">{formatBDT(balance)}</strong>{" "}{t("· Minimum ৳50")}
           </p>
           <input
             type="number"
@@ -75,8 +76,8 @@ function Withdraw() {
             min={50}
             max={Math.min(50000, balance)}
             required
-            placeholder="Amount (৳)"
-            aria-label="Amount"
+            placeholder={t("Amount (৳)")}
+            aria-label={t("Amount")}
             value={amount}
             onChange={(e) => setAmount(e.target.value)}
             className={`${inputClass} font-mono`}
@@ -86,8 +87,8 @@ function Withdraw() {
             inputMode="numeric"
             required
             minLength={6}
-            placeholder="Your account number (01XXXXXXXXX)"
-            aria-label="Account number"
+            placeholder={t("Your account number (01XXXXXXXXX)")}
+            aria-label={t("Account number")}
             value={account}
             onChange={(e) => setAccount(e.target.value)}
             className={`${inputClass} font-mono`}
@@ -99,7 +100,7 @@ function Withdraw() {
           </p>
         )}
         <button type="submit" disabled={busy || balance < 50} className={primaryButton}>
-          {balance < 50 ? "You need at least ৳50" : busy ? "Please wait…" : "Request withdrawal"}
+          {balance < 50 ? t("You need at least ৳50") : busy ? t("Please wait…") : t("Request withdrawal")}
         </button>
       </form>
     </div>

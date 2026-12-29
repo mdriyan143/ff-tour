@@ -1,5 +1,6 @@
 "use client";
 
+import { t } from "@/lib/i18n";
 import React, { Suspense, useEffect, useState } from "react";
 import { useSearchParams } from "next/navigation";
 import { useQuery } from "@tanstack/react-query";
@@ -58,10 +59,10 @@ function TournamentList() {
     <div className="mx-auto max-w-7xl px-4 py-10 sm:px-6 lg:px-8">
       <div>
         <h1 className="font-display text-3xl font-bold text-white">
-          Explore Tournaments
+          {t("Explore Tournaments")}
         </h1>
         <p className="mt-1 text-sm text-slate-400">
-          Filter by Free Fire game mode, entry fee, or championship format.
+          {t("Filter by Free Fire game mode, entry fee, or championship format.")}
         </p>
       </div>
 
@@ -71,7 +72,7 @@ function TournamentList() {
           <Search className="absolute left-3 top-2.5 h-4 w-4 text-slate-500" />
           <input
             type="text"
-            placeholder="Search tournament..."
+            placeholder={t("Search tournament...")}
             value={search}
             onChange={(e) => setSearch(e.target.value)}
             className="w-full rounded-lg border border-obsidian-700 bg-obsidian-950 py-2 pl-9 pr-3 text-sm text-white placeholder-slate-500 focus:border-ember-500 focus:outline-none"
@@ -83,7 +84,7 @@ function TournamentList() {
           onChange={(e) => setMode(e.target.value)}
           className="rounded-lg border border-obsidian-700 bg-obsidian-950 px-3 py-2 text-sm text-white focus:border-ember-500 focus:outline-none"
         >
-          <option value="">All Game Modes</option>
+          <option value="">{t("All Game Modes")}</option>
           {modes.map((m) => (
             <option key={m._id} value={m.code}>
               {m.name}
@@ -96,12 +97,12 @@ function TournamentList() {
           onChange={(e) => setType(e.target.value)}
           className="rounded-lg border border-obsidian-700 bg-obsidian-950 px-3 py-2 text-sm text-white focus:border-ember-500 focus:outline-none"
         >
-          <option value="">All Event Types</option>
-          <option value="free">Free Match</option>
-          <option value="paid">Paid Match</option>
-          <option value="daily">Daily Tournament</option>
-          <option value="championship">Championship</option>
-          <option value="sponsored">Sponsored Event</option>
+          <option value="">{t("All Event Types")}</option>
+          <option value="free">{t("Free Match")}</option>
+          <option value="paid">{t("Paid Match")}</option>
+          <option value="daily">{t("Daily Tournament")}</option>
+          <option value="championship">{t("Championship")}</option>
+          <option value="sponsored">{t("Sponsored Event")}</option>
         </select>
 
         <select
@@ -109,9 +110,9 @@ function TournamentList() {
           onChange={(e) => setIsFree(e.target.value)}
           className="rounded-lg border border-obsidian-700 bg-obsidian-950 px-3 py-2 text-sm text-white focus:border-ember-500 focus:outline-none"
         >
-          <option value="">Free &amp; Paid</option>
-          <option value="true">Free Entry Only</option>
-          <option value="false">Paid Entry Only</option>
+          <option value="">{t("Free & Paid")}</option>
+          <option value="true">{t("Free Entry Only")}</option>
+          <option value="false">{t("Paid Entry Only")}</option>
         </select>
 
         <select
@@ -119,10 +120,10 @@ function TournamentList() {
           onChange={(e) => setStatus(e.target.value)}
           className="rounded-lg border border-obsidian-700 bg-obsidian-950 px-3 py-2 text-sm text-white focus:border-ember-500 focus:outline-none"
         >
-          <option value="">All Active Statuses</option>
-          <option value="registration_open">Registration Open</option>
-          <option value="in_progress">Live / In Progress</option>
-          <option value="completed">Completed</option>
+          <option value="">{t("All Active Statuses")}</option>
+          <option value="registration_open">{t("Registration Open")}</option>
+          <option value="in_progress">{t("Live / In Progress")}</option>
+          <option value="completed">{t("Completed")}</option>
         </select>
       </div>
 
@@ -139,7 +140,7 @@ function TournamentList() {
         <div className="mt-10 rounded-xl border border-obsidian-800 bg-obsidian-900 p-12 text-center">
           <Filter className="mx-auto h-8 w-8 text-slate-600" />
           <p className="mt-3 text-sm font-medium text-slate-300">
-            No tournaments match your filters.
+            {t("No tournaments match your filters.")}
           </p>
           <button
             onClick={() => {
@@ -151,7 +152,7 @@ function TournamentList() {
             }}
             className="mt-3 text-xs font-semibold text-ember-400 hover:underline"
           >
-            Reset all filters
+            {t("Reset all filters")}
           </button>
         </div>
       ) : (

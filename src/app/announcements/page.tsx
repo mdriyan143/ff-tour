@@ -1,5 +1,6 @@
 "use client";
 
+import { t } from "@/lib/i18n";
 import React from "react";
 import { useQuery } from "@tanstack/react-query";
 import { Megaphone } from "lucide-react";
@@ -27,10 +28,10 @@ export default function AnnouncementsPage() {
         <Megaphone className="h-7 w-7 text-ember-400" />
         <div>
           <h1 className="font-display text-3xl font-bold text-white">
-            Announcements &amp; Notices
+            {t("Announcements & Notices")}
           </h1>
           <p className="text-sm text-slate-400">
-            Official updates from E SPORTS Hub tournament administrators.
+            {t("Official updates from E SPORTS Hub tournament administrators.")}
           </p>
         </div>
       </div>

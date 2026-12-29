@@ -1,5 +1,6 @@
 "use client";
 
+import { t } from "@/lib/i18n";
 import React from "react";
 import Link from "next/link";
 import { useQuery } from "@tanstack/react-query";
@@ -49,23 +50,23 @@ function Room({ matchId, releaseAt }: { matchId: string; releaseAt: string }) {
   });
 
   if (!released) {
-    return <Countdown target={releaseAt} label="Room ID & password in" done="Loading room details…" />;
+    return <Countdown target={releaseAt} label={t("Room ID & password in")} done={t("Loading room details…")} />;
   }
   if (!data) {
     return (
       <p className="rounded-xl bg-obsidian-950 px-4 py-3 text-sm text-amber-300">
-        {error ? error.message : "Loading room details…"}
+        {error ? error.message : t("Loading room details…")}
       </p>
     );
   }
   return (
     <div className="space-y-2 rounded-xl border border-emerald-500/40 bg-emerald-500/10 p-3">
       <p className="flex items-center gap-2 text-sm font-bold text-emerald-300">
-        <KeyRound className="h-4 w-4" /> Room details
+        <KeyRound className="h-4 w-4" />{" "}{t("Room details")}
       </p>
       {[
-        ["Room ID", data.roomId],
-        ["Password", data.roomPassword],
+        [t("Room ID"), data.roomId],
+        [t("Password"), data.roomPassword],
       ].map(([label, value]) => (
         <div key={label} className="flex items-center justify-between gap-3">
           <div className="min-w-0">
@@ -103,7 +104,7 @@ export function BookedRoom({ bookings }: { bookings: Booking[] }) {
           b.matchId && (
             <div key={b._id} className="space-y-1">
               <p className="text-xs font-semibold text-emerald-300">
-                বুক করা হয়েছে{b.slotNumber ? ` • স্লট #${b.slotNumber}` : ""}
+                {t("Booked for you")}{b.slotNumber ? ` • ${t("Slot")} #${b.slotNumber}` : ""}
                 {bookings.length > 1 ? ` • ${b.matchId.title}` : ""}
               </p>
               <Room matchId={b.matchId._id} releaseAt={b.matchId.credentialReleaseTime} />
@@ -115,21 +116,21 @@ export function BookedRoom({ bookings }: { bookings: Booking[] }) {
 }
 
 export function MatchCard({ booking }: { booking: Booking }) {
-  const { matchId: match, tournamentId: t } = booking;
+  const { matchId: match, tournamentId: tour } = booking;
   const finished = isFinished(booking);
   const joined = ["confirmed", "checked_in"].includes(booking.status);
-  const fee = t ? (t.entryFeeUnit === "team" ? t.entryFee : t.entryFee * t.teamSize) : 0;
+  const fee = tour ? (tour.entryFeeUnit === "team" ? tour.entryFee : tour.entryFee * tour.teamSize) : 0;
 
   return (
     <article className={`${cardClass} space-y-3`}>
       <div className="flex items-start justify-between gap-3">
-        <h2 className="font-display text-lg font-bold leading-snug text-white">{t?.title || match?.title}</h2>
+        <h2 className="font-display text-lg font-bold leading-snug text-white">{tour?.title || match?.title}</h2>
         <span
           className={`shrink-0 rounded-full px-3 py-1 text-xs font-bold capitalize ${
             joined ? "bg-emerald-500/20 text-emerald-300" : "bg-obsidian-700 text-slate-200"
           }`}
         >
-          {booking.status.replace(/_/g, " ")}
+          {t(booking.status.replace(/_/g, " "))}
         </span>
       </div>
       {match && (
@@ -139,36 +140,36 @@ export function MatchCard({ booking }: { booking: Booking }) {
       )}
       <dl className="grid grid-cols-3 gap-2 text-center">
         <div className="rounded-xl bg-obsidian-950 py-2">
-          <dt className="text-[11px] text-slate-400">Slot</dt>
+          <dt className="text-[11px] text-slate-400">{t("Slot")}</dt>
           <dd className="font-mono font-bold text-white">{booking.slotNumber ? `#${booking.slotNumber}` : "—"}</dd>
           <dd className="truncate px-1 text-[10px] text-slate-500">{booking.lobbyId?.name}</dd>
         </div>
         <div className="rounded-xl bg-obsidian-950 py-2">
-          <dt className="text-[11px] text-slate-400">Entry</dt>
-          <dd className="font-mono font-bold text-white">{fee ? formatBDT(fee) : "Free"}</dd>
+          <dt className="text-[11px] text-slate-400">{t("Entry")}</dt>
+          <dd className="font-mono font-bold text-white">{fee ? formatBDT(fee) : t("Free")}</dd>
         </div>
         <div className="rounded-xl bg-obsidian-950 py-2">
-          <dt className="text-[11px] text-slate-400">Prize pool</dt>
+          <dt className="text-[11px] text-slate-400">{t("Prize pool")}</dt>
           <dd className="flex items-center justify-center gap-1 font-mono font-bold text-amber-400">
             <Trophy className="h-3.5 w-3.5" />
-            {formatBDT(t?.totalPrizePool ?? 0)}
+            {formatBDT(tour?.totalPrizePool ?? 0)}
           </dd>
         </div>
       </dl>
 
       {!finished && match && (
         <>
-          <Countdown target={match.scheduledAt} label="Match starts in" done="Match time has started" />
+          <Countdown target={match.scheduledAt} label={t("Match starts in")} done={t("Match time has started")} />
           {joined && <Room matchId={match._id} releaseAt={match.credentialReleaseTime} />}
         </>
       )}
 
-      {t && (
+      {tour && (
         <Link
-          href={`/tournaments/${t.slug}`}
+          href={`/tournaments/${tour.slug}`}
           className="flex min-h-11 items-center justify-center rounded-xl border border-obsidian-700 text-sm font-semibold text-slate-200"
         >
-          Match details
+          {t("Match details")}
         </Link>
       )}
       <p className="text-center font-mono text-[11px] text-slate-500">{booking.registrationCode}</p>

@@ -1,5 +1,6 @@
 "use client";
 
+import { t } from "@/lib/i18n";
 import React, { useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
@@ -53,18 +54,18 @@ export default function RegisterPage() {
             <Trophy className="h-5 w-5 text-white" />
           </div>
           <h1 className="font-display text-2xl font-bold text-white">
-            Create Player Account
+            {t("Create Player Account")}
           </h1>
         </div>
         <p className="mt-2 text-xs text-slate-400">
-          Link your Free Fire UID to join verified Bangladesh tournaments.
+          {t("Link your Free Fire UID to join verified Bangladesh tournaments.")}
         </p>
 
         <form onSubmit={handleSubmit} className="mt-6 space-y-4">
           <div className="grid gap-4 sm:grid-cols-2">
             <div>
               <label className="block text-xs font-medium text-slate-300">
-                Username
+                {t("Username")}
               </label>
               <input
                 type="text"
@@ -76,7 +77,7 @@ export default function RegisterPage() {
             </div>
             <div>
               <label className="block text-xs font-medium text-slate-300">
-                Email
+                {t("Email")}
               </label>
               <input
                 type="email"
@@ -91,12 +92,12 @@ export default function RegisterPage() {
           <div className="grid gap-4 sm:grid-cols-2">
             <div>
               <label className="block text-xs font-medium text-slate-300">
-                Free Fire IGN
+                {t("Free Fire IGN")}
               </label>
               <input
                 type="text"
                 required
-                placeholder="e.g. BD_RafiOP"
+                placeholder={t("e.g. BD_RafiOP")}
                 value={form.inGameName}
                 onChange={(e) => setForm({ ...form, inGameName: e.target.value })}
                 className="mt-1 w-full rounded-lg border border-obsidian-700 bg-obsidian-950 px-3 py-2.5 text-sm text-white"
@@ -104,13 +105,13 @@ export default function RegisterPage() {
             </div>
             <div>
               <label className="block text-xs font-medium text-slate-300">
-                Free Fire UID
+                {t("Free Fire UID")}
               </label>
               <input
                 type="text"
                 required
                 pattern="[0-9]{6,15}"
-                placeholder="6-15 digits"
+                placeholder={t("6-15 digits")}
                 value={form.freeFireUid}
                 onChange={(e) => setForm({ ...form, freeFireUid: e.target.value })}
                 className="mt-1 w-full rounded-lg border border-obsidian-700 bg-obsidian-950 px-3 py-2.5 font-mono text-sm text-white"
@@ -121,7 +122,7 @@ export default function RegisterPage() {
           <div className="grid gap-4 sm:grid-cols-2">
             <div>
               <label className="block text-xs font-medium text-slate-300">
-                Phone (bKash/Nagad)
+                {t("Phone (bKash/Nagad)")}
               </label>
               <input
                 type="text"
@@ -133,7 +134,7 @@ export default function RegisterPage() {
             </div>
             <div>
               <label className="block text-xs font-medium text-slate-300">
-                Referral Code (Optional)
+                {t("Referral Code (Optional)")}
               </label>
               <input
                 type="text"
@@ -146,7 +147,7 @@ export default function RegisterPage() {
 
           <div>
             <label className="block text-xs font-medium text-slate-300">
-              Password (min 8 characters)
+              {t("Password (min 8 characters)")}
             </label>
             <input
               type="password"
@@ -170,14 +171,14 @@ export default function RegisterPage() {
             className="flex w-full items-center justify-center gap-2 rounded-xl bg-ember-500 py-3 text-sm font-bold text-white hover:bg-ember-600 disabled:opacity-50"
           >
             {loading && <Loader2 className="h-4 w-4 animate-spin" />}
-            Create Account
+            {t("Create Account")}
           </button>
         </form>
 
         <p className="mt-6 text-center text-xs text-slate-400">
-          Already registered?{" "}
+          {t("Already registered?")}{" "}
           <Link href="/login" className="font-semibold text-ember-400 hover:underline">
-            Sign in
+            {t("Sign in")}
           </Link>
         </p>
       </div>

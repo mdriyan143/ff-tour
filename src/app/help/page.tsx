@@ -1,30 +1,34 @@
+"use client";
+
+import { t } from "@/lib/i18n";
 import React from "react";
 
 export default function HelpPage() {
   const faqs = [
     {
-      q: "কিভাবে স্লট বুক করবো?",
-      a: "ম্যাচ বেছে নিয়ে Join চাপুন। লগইন করে রেজিস্টার করুন। ফ্রি ম্যাচ হলে সাথে সাথে স্লট পাবেন। পেইড ম্যাচ হলে ওয়ালেট থেকে এন্ট্রি ফি কেটে স্লট দেওয়া হবে।",
+      q: "How do I book a slot?",
+      a: "Pick a match and tap Join. Sign in and register. A free match gives you a slot right away. For a paid match the entry fee is taken from your wallet and you get a slot.",
     },
     {
-      q: "রুম আইডি ও পাসওয়ার্ড কখন পাবো?",
-      a: "সাধারণত ম্যাচ শুরুর ১৫ মিনিট আগে, অ্যাডমিন পাবলিশ করার পর। বুক করা থাকলে ম্যাচের Join বাটনের সাথে এবং My Matches পেজে দেখতে পাবেন।",
+      q: "When do I get the Room ID and password?",
+      a: "Usually 15 minutes before the match starts, after the admin publishes them. If you have booked, you will see them next to the match's Join button and on the My Matches page.",
     },
     {
-      q: "বিকাশ / নগদ দিয়ে টাকা যোগ ও উত্তোলন কিভাবে করবো?",
-      a: "Wallet → Add Money থেকে Send Money করে Transaction ID (TrxID) জমা দিন। অ্যাডমিন যাচাই করলে ব্যালেন্স যোগ হবে। টাকা তুলতে Wallet → Withdraw থেকে বিকাশ, নগদ বা রকেট নম্বর দিন।",
+      q: "How do I add and withdraw money with bKash / Nagad?",
+      a: "In Wallet → Add Money, Send Money and submit the Transaction ID (TrxID). Your balance is added after the admin checks it. To withdraw, go to Wallet → Withdraw and give your bKash, Nagad or Rocket number.",
     },
     {
-      q: "ম্যাচ বাতিল হলে কী হবে?",
-      a: "আয়োজক ম্যাচ বাতিল করলে, অথবা আপনি নির্ধারিত সময়ের আগে বাতিল করলে, পুরো এন্ট্রি ফি আপনার ওয়ালেটে ফেরত যাবে।",
+      q: "What if a match is cancelled?",
+      a: "If the organizer cancels the match, or you cancel before the deadline, the full entry fee goes back to your wallet.",
     },
   ];
+
 
 
   return (
     <div className="mx-auto max-w-4xl px-4 py-12 sm:px-6 lg:px-8">
       <h1 className="font-display text-3xl font-bold text-white">
-        সাহায্য, নিয়ম ও প্রশ্নোত্তর
+        {t("Help, Rules & FAQ")}
       </h1>
       <div className="mt-8 space-y-4">
         {faqs.map((f) => (
@@ -32,8 +36,8 @@ export default function HelpPage() {
             key={f.q}
             className="rounded-xl border border-obsidian-800 bg-obsidian-900 p-6"
           >
-            <h2 className="font-display text-lg font-bold text-white">{f.q}</h2>
-            <p className="mt-2 text-sm leading-relaxed text-slate-300">{f.a}</p>
+            <h2 className="font-display text-lg font-bold text-white">{t(f.q)}</h2>
+            <p className="mt-2 text-sm leading-relaxed text-slate-300">{t(f.a)}</p>
           </div>
         ))}
       </div>

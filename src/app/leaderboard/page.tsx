@@ -1,5 +1,6 @@
 "use client";
 
+import { t } from "@/lib/i18n";
 import React from "react";
 import { useQuery } from "@tanstack/react-query";
 import { Medal } from "lucide-react";
@@ -31,10 +32,10 @@ export default function LeaderboardPage() {
         <Medal className="h-7 w-7 text-amber-400" />
         <div>
           <h1 className="font-display text-3xl font-bold text-white">
-            Bangladesh Player Leaderboard
+            {t("Bangladesh Player Leaderboard")}
           </h1>
           <p className="text-sm text-slate-400">
-            Official rankings calculated from published tournament results.
+            {t("Official rankings calculated from published tournament results.")}
           </p>
         </div>
       </div>
@@ -43,21 +44,21 @@ export default function LeaderboardPage() {
         <table className="w-full text-left text-sm">
           <thead>
             <tr className="border-b border-obsidian-800 text-xs uppercase text-slate-400">
-              <th className="px-5 py-3.5">Rank</th>
-              <th className="px-5 py-3.5">In-Game Name</th>
-              <th className="px-5 py-3.5">Free Fire UID</th>
-              <th className="px-5 py-3.5 text-right">Matches</th>
-              <th className="px-5 py-3.5 text-right">Booyahs</th>
-              <th className="px-5 py-3.5 text-right">Kills</th>
-              <th className="px-5 py-3.5 text-right">Points</th>
-              <th className="px-5 py-3.5 text-right">Prize Won</th>
+              <th className="px-5 py-3.5">{t("Rank")}</th>
+              <th className="px-5 py-3.5">{t("In-Game Name")}</th>
+              <th className="px-5 py-3.5">{t("Free Fire UID")}</th>
+              <th className="px-5 py-3.5 text-right">{t("Matches")}</th>
+              <th className="px-5 py-3.5 text-right">{t("Booyahs")}</th>
+              <th className="px-5 py-3.5 text-right">{t("Kills")}</th>
+              <th className="px-5 py-3.5 text-right">{t("Points")}</th>
+              <th className="px-5 py-3.5 text-right">{t("Prize Won")}</th>
             </tr>
           </thead>
           <tbody className="divide-y divide-obsidian-800/60">
             {isLoading ? (
               <tr>
                 <td colSpan={8} className="px-5 py-8 text-center text-slate-400">
-                  Loading standings...
+                  {t("Loading standings...")}
                 </td>
               </tr>
             ) : (
