@@ -65,21 +65,21 @@ function Banners() {
       <div
         ref={track}
         onScroll={(e) => setIndex(Math.round(e.currentTarget.scrollLeft / e.currentTarget.clientWidth))}
-        className="flex snap-x snap-mandatory overflow-x-auto rounded-2xl [scrollbar-width:none]"
+        className="flex snap-x snap-mandatory overflow-x-auto rounded-2xl [scrollbar-width:none] md:grid md:grid-cols-3 md:gap-4 md:overflow-visible md:rounded-none"
       >
         {BANNERS.map(({ href, title, text, icon: Icon, color }) => (
           <Link
             key={href}
             href={href}
-            className={`relative flex aspect-[2/1] w-full shrink-0 snap-center flex-col justify-center overflow-hidden bg-gradient-to-br ${color} p-5`}
+            className={`relative flex aspect-[2/1] w-full shrink-0 snap-center flex-col justify-center overflow-hidden bg-gradient-to-br ${color} p-5 md:aspect-auto md:min-h-44 md:rounded-2xl`}
           >
             <Icon className="absolute -bottom-4 -right-4 h-32 w-32 text-white/15" />
-            <h2 className="relative text-2xl font-extrabold leading-snug text-white">{t(title)}</h2>
+            <h2 className="relative text-2xl font-extrabold leading-snug text-white md:text-xl">{t(title)}</h2>
             <p className="relative mt-2 text-sm font-medium text-white/85">{t(text)}</p>
           </Link>
         ))}
       </div>
-      <div className="mt-3 flex justify-center gap-2" aria-hidden>
+      <div className="mt-3 flex justify-center gap-2 md:hidden" aria-hidden>
         {BANNERS.map((b, i) => (
           <span key={b.href} className={`h-2 rounded-full ${i === index ? "w-5 bg-ember-500" : "w-2 bg-obsidian-700"}`} />
         ))}
@@ -115,7 +115,8 @@ function UpcomingMatch({ item }: { item: TournamentCardItem }) {
   );
 }
 
-export function MobileHome() {
+/** The home page, on phones and computers. */
+export function HomeScreen() {
   const { user, profile } = useAuth();
   const { data: modes = [], isLoading } = useQuery({
     queryKey: ["game-modes"],
@@ -157,7 +158,7 @@ export function MobileHome() {
   ];
 
   return (
-    <div className="mx-auto max-w-xl space-y-4 px-4 py-4">
+    <div className="mx-auto max-w-xl space-y-4 px-4 py-4 md:max-w-6xl md:space-y-6 md:px-6 md:py-8">
       <p className="truncate text-lg font-bold text-white">
         {t("Welcome")}{user ? `, ${profile?.fullName || user.username}` : ` ${t("to E SPORTS Hub")}`}
       </p>
@@ -179,22 +180,24 @@ export function MobileHome() {
               {t("See all")}
             </Link>
           </div>
-          {upcoming.map((t) => (
-            <UpcomingMatch key={t._id} item={t} />
-          ))}
+          <div className="space-y-2 md:grid md:grid-cols-2 md:items-start md:gap-4 md:space-y-0 lg:grid-cols-3">
+            {upcoming.map((t) => (
+              <UpcomingMatch key={t._id} item={t} />
+            ))}
+          </div>
         </section>
       )}
 
       <h2 className="pt-1 text-center font-display text-xl font-bold tracking-wide text-white">FREE FIRE</h2>
       {isLoading && <div className="h-40 animate-pulse rounded-2xl bg-obsidian-900" />}
-      <div className="grid grid-cols-2 gap-3">
+      <div className="grid grid-cols-2 gap-3 md:grid-cols-3 md:gap-4">
         {cards.map(({ key, name, href, count, color, icon: Icon }) => (
           <Link
             key={key}
             href={href}
             className="overflow-hidden rounded-2xl border border-obsidian-700 bg-obsidian-900 active:scale-[0.98]"
           >
-            <div className={`flex aspect-[4/3] items-center justify-center bg-gradient-to-br ${color}`}>
+            <div className={`flex aspect-[4/3] items-center justify-center bg-gradient-to-br md:aspect-[2/1] ${color}`}>
               <Icon className="h-16 w-16 text-white/90" strokeWidth={1.5} />
             </div>
             <div className="p-3">
