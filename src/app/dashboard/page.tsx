@@ -101,7 +101,7 @@ function PlayerDashboard() {
           {t("Sign in to access your Player Dashboard")}
         </h1>
         <Link
-          href="/login"
+          href="/login?redirect=/dashboard"
           className="mt-4 inline-block rounded-xl bg-ember-500 px-6 py-3 text-sm font-bold text-white"
         >
           {t("Sign In")}

@@ -22,7 +22,7 @@ import { Toggles } from "@/components/Toggles";
 
 export function Navbar() {
   const pathname = usePathname();
-  const { user, isAdmin, logout } = useAuth();
+  const { user, isAdmin, logout, isLoading } = useAuth();
   const [mobileOpen, setMobileOpen] = useState(false);
   const { data: wallet } = useWallet();
   const { data: notifications } = useQuery({
@@ -142,7 +142,7 @@ export function Navbar() {
                 <LogOut className="h-4 w-4" />
               </button>
             </>
-          ) : (
+          ) : isLoading ? null : (
             <>
               <Link
                 href="/login"
@@ -184,7 +184,7 @@ export function Navbar() {
                 )}
               </Link>
             </>
-          ) : (
+          ) : isLoading ? null : (
             <Link href="/login" className="flex h-10 items-center rounded-full bg-ember-500 px-3 text-sm font-bold text-white">
               {t("Sign In")}
             </Link>

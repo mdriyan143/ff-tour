@@ -13,7 +13,7 @@ import { useAuthConfig } from "@/lib/useAuthConfig";
 
 export default function LoginPage() {
   const router = useRouter();
-  const { login } = useAuth();
+  const { login, user: signedIn, isLoading } = useAuth();
   const config = useAuthConfig();
   const [emailOrUsername, setEmailOrUsername] = useState("");
   const [password, setPassword] = useState("");
@@ -22,6 +22,10 @@ export default function LoginPage() {
   // Keep the "go back to" address when switching to the other form
   const [query, setQuery] = useState("");
   useEffect(() => setQuery(window.location.search), []);
+  // Nothing to do here for someone already signed in
+  useEffect(() => {
+    if (!isLoading && signedIn) router.replace(afterSignIn(signedIn.role));
+  }, [isLoading, signedIn, router]);
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -31,7 +35,7 @@ export default function LoginPage() {
       const user = await login(emailOrUsername, password);
       router.push(afterSignIn(user.role));
     } catch (err) {
-      setError(err instanceof ApiError ? err.message : "Invalid credentials");
+      setError(t(err instanceof ApiError ? err.message : "No connection. Check your internet and try again."));
     } finally {
       setLoading(false);
     }
@@ -60,6 +64,10 @@ export default function LoginPage() {
             <input
               type="text"
               required
+              autoCapitalize="none"
+              autoCorrect="off"
+              spellCheck={false}
+              autoComplete="username"
               value={emailOrUsername}
               onChange={(e) => setEmailOrUsername(e.target.value)}
               className="mt-1 w-full rounded-lg border border-obsidian-700 bg-obsidian-950 px-3.5 py-2.5 text-sm text-white focus:border-ember-500 focus:outline-none"
@@ -72,6 +80,7 @@ export default function LoginPage() {
             <input
               type="password"
               required
+              autoComplete="current-password"
               value={password}
               onChange={(e) => setPassword(e.target.value)}
               className="mt-1 w-full rounded-lg border border-obsidian-700 bg-obsidian-950 px-3.5 py-2.5 text-sm text-white focus:border-ember-500 focus:outline-none"

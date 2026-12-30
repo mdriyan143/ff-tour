@@ -295,4 +295,12 @@ export const BN: Record<string, string> = {
   "Something went wrong": "কিছু একটা সমস্যা হয়েছে",
   "Google is connected. Your old password no longer works. To set a new one, use Forgot password.": "Google যুক্ত হয়েছে। আগের পাসওয়ার্ড আর কাজ করবে না। নতুন পাসওয়ার্ড দিতে 'পাসওয়ার্ড ভুলে গেছেন' ব্যবহার করুন।",
   "Google is connected. Your old password no longer works. Sign in with Google.": "Google যুক্ত হয়েছে। আগের পাসওয়ার্ড আর কাজ করবে না। Google দিয়ে লগইন করুন।",
+  "No connection. Check your internet and try again.": "ইন্টারনেট সংযোগ নেই। সংযোগ দেখে আবার চেষ্টা করুন।",
+  "Only English letters, numbers and _": "শুধু ইংরেজি অক্ষর, সংখ্যা ও _",
+  "Email or username is already registered": "এই ইমেইল বা ইউজারনেম দিয়ে আগে থেকেই অ্যাকাউন্ট আছে",
+  "Account is banned": "অ্যাকাউন্টটি ব্যান করা হয়েছে",
+  "Account is suspended": "অ্যাকাউন্টটি সাময়িকভাবে বন্ধ",
+  "Database is unavailable": "সার্ভারে সমস্যা হচ্ছে, একটু পরে চেষ্টা করুন",
+  "An unexpected error occurred": "কিছু একটা সমস্যা হয়েছে",
+  "Too many requests, please try again later.": "অনেকবার চেষ্টা করা হয়েছে, কিছুক্ষণ পরে আবার চেষ্টা করুন।",
 };

@@ -94,8 +94,11 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       setUser(data.user);
       setProfile(data.profile);
     } catch (err) {
-      // Keep the session through network or server errors
-      if (err instanceof ApiError && err.status === 401) clearStoredTokens();
+      // Keep the session through network or server errors. A refused refresh token is
+      // already cleared by apiFetch; a 401 with one still stored means renewal failed for now
+      if (err instanceof ApiError && err.status === 401 && !localStorage.getItem("ff_refresh_token")) {
+        clearStoredTokens();
+      }
       setUser(null);
       setProfile(null);
     } finally {
@@ -156,19 +159,16 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   };
 
   const logout = async () => {
+    const refreshToken = localStorage.getItem("ff_refresh_token");
+    // Leave the account at once, even on a slow connection
+    clearStoredTokens();
+    queryClient.clear();
+    setUser(null);
+    setProfile(null);
     try {
-      const refreshToken = localStorage.getItem("ff_refresh_token");
-      await apiFetch("/auth/logout", {
-        method: "POST",
-        body: JSON.stringify({ refreshToken }),
-      });
+      await post("/auth/logout", { refreshToken });
     } catch {
       // Ignore logout network errors
-    } finally {
-      clearStoredTokens();
-      queryClient.clear();
-      setUser(null);
-      setProfile(null);
     }
   };
 

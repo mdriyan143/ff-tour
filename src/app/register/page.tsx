@@ -36,7 +36,7 @@ export default function RegisterPage() {
       const user = await register(form);
       router.push(afterSignIn(user.role));
     } catch (err) {
-      setError(err instanceof ApiError ? err.message : "Registration failed");
+      setError(t(err instanceof ApiError ? err.message : "No connection. Check your internet and try again."));
     } finally {
       setLoading(false);
     }
@@ -65,9 +65,18 @@ export default function RegisterPage() {
               <label className="block text-xs font-medium text-slate-300">
                 {t("Username")}
               </label>
+              <p className="text-[11px] text-slate-500">{t("Only English letters, numbers and _")}</p>
               <input
                 type="text"
                 required
+                minLength={3}
+                maxLength={30}
+                pattern="[a-zA-Z0-9_]+"
+                title={t("Only English letters, numbers and _")}
+                autoCapitalize="none"
+                autoCorrect="off"
+                spellCheck={false}
+                autoComplete="username"
                 value={form.username}
                 onChange={(e) => setForm({ ...form, username: e.target.value })}
                 className="mt-1 w-full rounded-lg border border-obsidian-700 bg-obsidian-950 px-3 py-2.5 text-sm text-white"
@@ -95,6 +104,8 @@ export default function RegisterPage() {
               <input
                 type="text"
                 required
+                minLength={2}
+                maxLength={40}
                 placeholder={t("e.g. BD_RafiOP")}
                 value={form.inGameName}
                 onChange={(e) => setForm({ ...form, inGameName: e.target.value })}
@@ -151,6 +162,8 @@ export default function RegisterPage() {
               type="password"
               required
               minLength={8}
+              maxLength={100}
+              autoComplete="new-password"
               value={form.password}
               onChange={(e) => setForm({ ...form, password: e.target.value })}
               className="mt-1 w-full rounded-lg border border-obsidian-700 bg-obsidian-950 px-3 py-2.5 text-sm text-white"

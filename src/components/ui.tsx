@@ -3,6 +3,7 @@
 import { t } from "@/lib/i18n";
 import React, { useEffect, useRef, useState } from "react";
 import Link from "next/link";
+import { usePathname } from "next/navigation";
 import { ArrowLeft, Check, Copy, Send } from "lucide-react";
 import { useAuth } from "@/context/AuthContext";
 import { alertError, formatDhakaDate } from "@/lib/api";
@@ -88,12 +89,13 @@ export function PageTitle({ title, back }: { title: string; back?: string }) {
 
 export function SignInGate({ children }: { children: React.ReactNode }) {
   const { user, isLoading } = useAuth();
+  const pathname = usePathname();
   if (isLoading) return <div className="m-4 h-40 animate-pulse rounded-2xl bg-obsidian-900" />;
   if (!user) {
     return (
       <div className="mx-auto max-w-sm px-4 py-16 text-center">
         <p className="mb-4 text-slate-300">{t("Sign in to continue.")}</p>
-        <Link href="/login" className={primaryButton}>
+        <Link href={`/login?redirect=${pathname}`} className={primaryButton}>
           {t("Sign In")}
         </Link>
       </div>
