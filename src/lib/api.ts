@@ -47,7 +47,11 @@ async function doRefresh(staleRefreshToken: string): Promise<boolean> {
     body: JSON.stringify({ refreshToken: current }),
   });
   if (!res.ok) {
-    if (res.status === 401) clearStoredTokens();
+    if (res.status === 401) {
+      clearStoredTokens();
+      // Otherwise the screen keeps looking signed in
+      window.dispatchEvent(new Event("ff-session-expired"));
+    }
     return false;
   }
   const json = await res.json();

@@ -1,16 +1,18 @@
 "use client";
 
 import { t } from "@/lib/i18n";
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { Trophy, Loader2 } from "lucide-react";
-import { apiFetch, ApiError, setStoredTokens } from "@/lib/api";
+import { ApiError } from "@/lib/api";
+import { afterSignIn } from "@/lib/authRedirect";
+import { GoogleSignIn } from "@/components/GoogleSignIn";
 import { useAuth } from "@/context/AuthContext";
 
 export default function RegisterPage() {
   const router = useRouter();
-  const { refreshAuth } = useAuth();
+  const { register } = useAuth();
   const [form, setForm] = useState({
     username: "",
     email: "",
@@ -22,23 +24,17 @@ export default function RegisterPage() {
   });
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(false);
+  // Keep the "go back to" address when switching to the other form
+  const [query, setQuery] = useState("");
+  useEffect(() => setQuery(window.location.search), []);
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setError("");
     setLoading(true);
     try {
-      const data = await apiFetch<{ accessToken: string; refreshToken: string }>(
-        "/auth/register",
-        {
-          method: "POST",
-          skipAuth: true,
-          body: JSON.stringify(form),
-        }
-      );
-      setStoredTokens(data.accessToken, data.refreshToken);
-      await refreshAuth();
-      router.push("/tournaments");
+      const user = await register(form);
+      router.push(afterSignIn(user.role));
     } catch (err) {
       setError(err instanceof ApiError ? err.message : "Registration failed");
     } finally {
@@ -60,6 +56,8 @@ export default function RegisterPage() {
         <p className="mt-2 text-xs text-slate-400">
           {t("Link your Free Fire UID to join verified Bangladesh tournaments.")}
         </p>
+
+        <GoogleSignIn />
 
         <form onSubmit={handleSubmit} className="mt-6 space-y-4">
           <div className="grid gap-4 sm:grid-cols-2">
@@ -177,7 +175,7 @@ export default function RegisterPage() {
 
         <p className="mt-6 text-center text-xs text-slate-400">
           {t("Already registered?")}{" "}
-          <Link href="/login" className="font-semibold text-ember-400 hover:underline">
+          <Link href={`/login${query}`} className="font-semibold text-ember-400 hover:underline">
             {t("Sign in")}
           </Link>
         </p>

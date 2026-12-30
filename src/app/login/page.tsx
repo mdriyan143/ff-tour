@@ -1,12 +1,14 @@
 "use client";
 
 import { t } from "@/lib/i18n";
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { Crosshair, Loader2 } from "lucide-react";
 import { useAuth } from "@/context/AuthContext";
 import { ApiError } from "@/lib/api";
+import { afterSignIn } from "@/lib/authRedirect";
+import { GoogleSignIn } from "@/components/GoogleSignIn";
 
 export default function LoginPage() {
   const router = useRouter();
@@ -15,6 +17,9 @@ export default function LoginPage() {
   const [password, setPassword] = useState("");
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(false);
+  // Keep the "go back to" address when switching to the other form
+  const [query, setQuery] = useState("");
+  useEffect(() => setQuery(window.location.search), []);
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -22,19 +27,7 @@ export default function LoginPage() {
     setLoading(true);
     try {
       const user = await login(emailOrUsername, password);
-      const redirect = new URLSearchParams(window.location.search).get("redirect");
-      // Same-site paths only
-      if (redirect && /^\/(?![\/\\])[\w\-\/?=&%.]*$/.test(redirect)) {
-        router.push(redirect);
-      } else if (
-        ["moderator", "finance_admin", "tournament_manager", "super_admin"].includes(
-          user.role
-        )
-      ) {
-        router.push("/admin");
-      } else {
-        router.push("/tournaments");
-      }
+      router.push(afterSignIn(user.role));
     } catch (err) {
       setError(err instanceof ApiError ? err.message : "Invalid credentials");
     } finally {
@@ -54,6 +47,8 @@ export default function LoginPage() {
         <p className="mt-2 text-xs text-slate-400">
           {t("Access your E SPORTS Hub player hub, room credentials, and wallet.")}
         </p>
+
+        <GoogleSignIn />
 
         <form onSubmit={handleSubmit} className="mt-6 space-y-4">
           <div>
@@ -99,7 +94,7 @@ export default function LoginPage() {
 
         <p className="mt-6 text-center text-xs text-slate-400">
           {t("New to E SPORTS Hub?")}{" "}
-          <Link href="/register" className="font-semibold text-ember-400 hover:underline">
+          <Link href={`/register${query}`} className="font-semibold text-ember-400 hover:underline">
             {t("Create player account")}
           </Link>
         </p>

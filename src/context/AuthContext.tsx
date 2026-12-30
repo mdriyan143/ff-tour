@@ -35,6 +35,19 @@ export interface UserProfile {
   };
 }
 
+export interface GoogleDetails {
+  password?: string;
+  inGameName?: string;
+  freeFireUid?: string;
+  referralCode?: string;
+}
+
+interface Session {
+  accessToken: string;
+  refreshToken: string;
+  user: AuthUser & { profile?: UserProfile };
+}
+
 interface AuthContextValue {
   user: AuthUser | null;
   profile: UserProfile | null;
@@ -43,6 +56,11 @@ interface AuthContextValue {
   refreshAuth: () => Promise<void>;
   login: (emailOrUsername: string, password: string) => Promise<AuthUser>;
   logout: () => Promise<void>;
+  register: (form: Record<string, string>) => Promise<AuthUser>;
+  googleLogin: (
+    credential: string,
+    details?: GoogleDetails
+  ) => Promise<AuthUser | { needsProfile: true; email: string }>;
 }
 
 const AuthContext = createContext<AuthContextValue | undefined>(undefined);
@@ -86,22 +104,51 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     refreshAuth();
   }, [refreshAuth]);
 
-  const login = async (emailOrUsername: string, password: string) => {
-    const data = await apiFetch<{
-      accessToken: string;
-      refreshToken: string;
-      user: AuthUser & { profile?: UserProfile };
-    }>("/auth/login", {
-      method: "POST",
-      skipAuth: true,
-      body: JSON.stringify({ emailOrUsername, password }),
-    });
+  // Another tab signed in or out, or the server ended this session
+  useEffect(() => {
+    const expired = () => {
+      queryClient.clear();
+      setUser(null);
+      setProfile(null);
+    };
+    const onStorage = (e: StorageEvent) => {
+      // A renewed token replaces the old one, which needs no action
+      if (e.key !== "ff_refresh_token" || (e.oldValue && e.newValue)) return;
+      queryClient.clear();
+      refreshAuth();
+    };
+    window.addEventListener("ff-session-expired", expired);
+    window.addEventListener("storage", onStorage);
+    return () => {
+      window.removeEventListener("ff-session-expired", expired);
+      window.removeEventListener("storage", onStorage);
+    };
+  }, [queryClient, refreshAuth]);
+
+  const startSession = (data: Session) => {
     // Never show another account's cached balance or messages
     queryClient.clear();
     setStoredTokens(data.accessToken, data.refreshToken);
     setUser(data.user);
     setProfile(data.user.profile || null);
     return data.user;
+  };
+
+  const post = <T,>(path: string, body: object) =>
+    apiFetch<T>(path, { method: "POST", skipAuth: true, body: JSON.stringify(body) });
+
+  const login = async (emailOrUsername: string, password: string) =>
+    startSession(await post<Session>("/auth/login", { emailOrUsername, password }));
+
+  const register = async (form: Record<string, string>) =>
+    startSession(await post<Session>("/auth/register", form));
+
+  const googleLogin = async (credential: string, details: GoogleDetails = {}) => {
+    const data = await post<Session | { needsProfile: true; email: string }>("/auth/google", {
+      credential,
+      ...details,
+    });
+    return "needsProfile" in data ? data : startSession(data);
   };
 
   const logout = async () => {
@@ -125,7 +172,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
 
   return (
     <AuthContext.Provider
-      value={{ user, profile, isLoading, isAdmin, refreshAuth, login, logout }}
+      value={{ user, profile, isLoading, isAdmin, refreshAuth, login, register, googleLogin, logout }}
     >
       {children}
     </AuthContext.Provider>
