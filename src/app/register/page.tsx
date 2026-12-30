@@ -57,8 +57,6 @@ export default function RegisterPage() {
           {t("Link your Free Fire UID to join verified Bangladesh tournaments.")}
         </p>
 
-        <GoogleSignIn />
-
         <form onSubmit={handleSubmit} className="mt-6 space-y-4">
           <div className="grid gap-4 sm:grid-cols-2">
             <div>
@@ -185,6 +183,8 @@ export default function RegisterPage() {
             {t("Create Account")}
           </button>
         </form>
+
+        <GoogleSignIn />
 
         <p className="mt-6 text-center text-xs text-slate-400">
           {t("Already registered?")}{" "}

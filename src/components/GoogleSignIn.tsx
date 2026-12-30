@@ -48,6 +48,7 @@ export function GoogleSignIn() {
   const router = useRouter();
   const { googleLogin } = useAuth();
   const holder = useRef<HTMLDivElement>(null);
+  const root = useRef<HTMLDivElement>(null);
   const [step, setStep] = useState<"button" | "password" | "profile">("button");
   const [credential, setCredential] = useState("");
   const [email, setEmail] = useState("");
@@ -110,22 +111,28 @@ export function GoogleSignIn() {
           box.replaceChildren();
           google.renderButton(box, {
             type: "standard",
+            // White, bordered, with the G and the words in the middle, in both themes
+            theme: "outline",
+            shape: "rectangular",
+            logo_alignment: "center",
             text: "continue_with",
-            shape: "pill",
             size: "large",
-            theme: document.documentElement.classList.contains("light") ? "outline" : "filled_black",
+            // 400 is the widest Google allows
             width: Math.min(box.clientWidth || 320, 400),
             locale: getLang(),
           });
         })
         .catch(() => !gone && setError(t("Could not load Google sign-in")));
     draw();
-    window.addEventListener("theme-change", draw);
     return () => {
       gone = true;
-      window.removeEventListener("theme-change", draw);
     };
   }, [clientId, step]);
+
+  // The next step opens at the bottom of the page: bring it into view
+  useEffect(() => {
+    if (step !== "button") root.current?.scrollIntoView({ block: "center", behavior: "smooth" });
+  }, [step]);
 
   if (!clientId) return null;
 
@@ -156,10 +163,15 @@ export function GoogleSignIn() {
   );
 
   return (
-    <div className="mt-6">
+    <div ref={root} className="mt-6">
+      <div className="mb-4 flex items-center gap-3 text-xs uppercase text-slate-400">
+        <span className="h-px flex-1 bg-obsidian-700" />
+        {t("Or continue with")}
+        <span className="h-px flex-1 bg-obsidian-700" />
+      </div>
       {step === "button" ? (
         <>
-          <div ref={holder} className="flex min-h-11 justify-center" />
+          <div ref={holder} className="flex min-h-11 justify-center [color-scheme:light]" />
           {loading && <Loader2 className="mx-auto mt-2 h-4 w-4 animate-spin text-slate-400" />}
         </>
       ) : (
@@ -199,11 +211,6 @@ export function GoogleSignIn() {
           {error}
         </div>
       )}
-      <div className="mt-5 flex items-center gap-3 text-[11px] text-slate-500">
-        <span className="h-px flex-1 bg-obsidian-700" />
-        {t("or")}
-        <span className="h-px flex-1 bg-obsidian-700" />
-      </div>
     </div>
   );
 }

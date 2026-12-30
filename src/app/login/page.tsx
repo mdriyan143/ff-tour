@@ -54,8 +54,6 @@ export default function LoginPage() {
           {t("Access your E SPORTS Hub player hub, room credentials, and wallet.")}
         </p>
 
-        <GoogleSignIn />
-
         <form onSubmit={handleSubmit} className="mt-6 space-y-4">
           <div>
             <label className="block text-xs font-medium text-slate-300">
@@ -109,6 +107,8 @@ export default function LoginPage() {
             {t("Sign In")}
           </button>
         </form>
+
+        <GoogleSignIn />
 
         <p className="mt-6 text-center text-xs text-slate-400">
           {t("New to E SPORTS Hub?")}{" "}

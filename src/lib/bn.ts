@@ -303,4 +303,5 @@ export const BN: Record<string, string> = {
   "Database is unavailable": "সার্ভারে সমস্যা হচ্ছে, একটু পরে চেষ্টা করুন",
   "An unexpected error occurred": "কিছু একটা সমস্যা হয়েছে",
   "Too many requests, please try again later.": "অনেকবার চেষ্টা করা হয়েছে, কিছুক্ষণ পরে আবার চেষ্টা করুন।",
+  "Or continue with": "অথবা চালিয়ে যান",
 };
