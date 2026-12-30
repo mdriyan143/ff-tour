@@ -9,10 +9,12 @@ import { useAuth } from "@/context/AuthContext";
 import { ApiError } from "@/lib/api";
 import { afterSignIn } from "@/lib/authRedirect";
 import { GoogleSignIn } from "@/components/GoogleSignIn";
+import { useAuthConfig } from "@/lib/useAuthConfig";
 
 export default function LoginPage() {
   const router = useRouter();
   const { login } = useAuth();
+  const config = useAuthConfig();
   const [emailOrUsername, setEmailOrUsername] = useState("");
   const [password, setPassword] = useState("");
   const [error, setError] = useState("");
@@ -74,6 +76,13 @@ export default function LoginPage() {
               onChange={(e) => setPassword(e.target.value)}
               className="mt-1 w-full rounded-lg border border-obsidian-700 bg-obsidian-950 px-3.5 py-2.5 text-sm text-white focus:border-ember-500 focus:outline-none"
             />
+            {config?.passwordReset && (
+              <p className="mt-2 text-right text-xs">
+                <Link href="/forgot-password" className="font-semibold text-ember-400 hover:underline">
+                  {t("Forgot password?")}
+                </Link>
+              </p>
+            )}
           </div>
 
           {error && (

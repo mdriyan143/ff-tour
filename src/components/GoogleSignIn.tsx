@@ -2,10 +2,10 @@
 
 import React, { useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
-import { useQuery } from "@tanstack/react-query";
 import { Loader2 } from "lucide-react";
 import { useAuth, GoogleDetails } from "@/context/AuthContext";
-import { ApiError, apiFetch } from "@/lib/api";
+import { ApiError } from "@/lib/api";
+import { useAuthConfig } from "@/lib/useAuthConfig";
 import { afterSignIn } from "@/lib/authRedirect";
 import { getLang, t } from "@/lib/i18n";
 
@@ -55,13 +55,8 @@ export function GoogleSignIn() {
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(false);
 
-  const { data } = useQuery({
-    queryKey: ["auth-config"],
-    queryFn: () => apiFetch<{ googleClientId: string | null }>("/auth/config", { skipAuth: true }),
-    staleTime: Infinity,
-    retry: 1,
-  });
-  const clientId = data?.googleClientId;
+  const config = useAuthConfig();
+  const clientId = config?.googleClientId;
 
   const signIn = async (token: string, details: GoogleDetails = {}) => {
     setError("");
@@ -72,6 +67,15 @@ export function GoogleSignIn() {
         setEmail(result.email);
         setStep("profile");
       } else {
+        if (result.passwordCleared) {
+          window.alert(
+            t(
+              config?.passwordReset
+                ? "Google is connected. Your old password no longer works. To set a new one, use Forgot password."
+                : "Google is connected. Your old password no longer works. Sign in with Google."
+            )
+          );
+        }
         router.push(afterSignIn(result.role));
       }
     } catch (err) {

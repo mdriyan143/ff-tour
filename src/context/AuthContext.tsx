@@ -17,6 +17,8 @@ export interface AuthUser {
   email: string;
   role: "player" | "moderator" | "finance_admin" | "tournament_manager" | "super_admin";
   referralCode?: string;
+  /** Set once, when Google sign-in switched off an old password */
+  passwordCleared?: boolean;
 }
 
 export interface UserProfile {
@@ -45,6 +47,7 @@ export interface GoogleDetails {
 interface Session {
   accessToken: string;
   refreshToken: string;
+  passwordCleared?: boolean;
   user: AuthUser & { profile?: UserProfile };
 }
 
@@ -126,6 +129,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   }, [queryClient, refreshAuth]);
 
   const startSession = (data: Session) => {
+    data.user.passwordCleared = data.passwordCleared;
     // Never show another account's cached balance or messages
     queryClient.clear();
     setStoredTokens(data.accessToken, data.refreshToken);
