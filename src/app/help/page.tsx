@@ -19,7 +19,7 @@ export default function HelpPage() {
     },
     {
       q: "What if a match is cancelled?",
-      a: "If the organizer cancels the match, or you cancel before the deadline, the full entry fee goes back to your wallet.",
+      a: "If the organizer cancels the match, the full entry fee goes back to your wallet. To cancel your own booking, contact support.",
     },
   ];
 

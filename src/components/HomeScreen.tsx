@@ -130,7 +130,7 @@ export function HomeScreen() {
   });
   const { data: announcements = [] } = useQuery({
     queryKey: ["home-announcements"],
-    queryFn: () => apiFetch<{ _id: string; title: string }[]>("/announcements"),
+    queryFn: () => apiFetch<{ _id: string; title: string }[]>("/announcements?scope=global"),
   });
 
   const open = tournaments.filter((t) => !FINISHED.includes(t.status));

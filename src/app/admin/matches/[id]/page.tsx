@@ -1,6 +1,7 @@
 "use client";
 
 import React, { useState, useEffect } from "react";
+import Link from "next/link";
 import { useParams } from "next/navigation";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { CheckCircle2, AlertCircle, KeyRound, Trophy } from "lucide-react";
@@ -17,6 +18,7 @@ interface MatchWorkspaceData {
     credentialReleaseTime: string;
     payoutsProcessed: boolean;
     tournamentId: { _id: string; title: string; slug: string };
+    stageId: string;
   };
   lobbies: { _id: string; name: string; code: string }[];
   slotSummary: SlotSummary;
@@ -108,16 +110,32 @@ export default function AdminMatchWorkspacePage() {
   });
 
   useEffect(() => {
-    if (participants.length > 0 && Object.keys(scoreInputs).length === 0) {
-      const init: Record<string, { rank: number; kills: number; isDisqualified: boolean }> = {};
-      participants
-        .filter((p) => ["confirmed", "checked_in"].includes(p.status))
-        .forEach((p, idx) => {
-          init[p._id] = { rank: idx + 1, kills: 0, isDisqualified: false };
-        });
-      setScoreInputs(init);
-    }
-  }, [participants, scoreInputs]);
+    setScoreInputs((prev) => {
+      const missing = participants.filter(
+        (p) => ["confirmed", "checked_in"].includes(p.status) && !prev[p._id]
+      );
+      if (missing.length === 0) return prev;
+      const next = { ...prev };
+      let rank = Math.max(0, ...Object.values(prev).map((v) => v.rank));
+      for (const p of missing) next[p._id] = { rank: ++rank, kills: 0, isDisqualified: false };
+      return next;
+    });
+  }, [participants]);
+
+  // Stages and sibling matches, for moving players on to the next round
+  const slug = matchData?.match.tournamentId?.slug;
+  const { data: tournamentData } = useQuery({
+    queryKey: ["admin-match-tournament", slug],
+    queryFn: () =>
+      apiFetch<{
+        stages: { _id: string; name: string }[];
+        matches: { _id: string; title: string; stageId: string }[];
+      }>(`/tournaments/${slug}`),
+    enabled: Boolean(slug),
+  });
+  const [advanceIds, setAdvanceIds] = useState<string[]>([]);
+  const [busy, setBusy] = useState(false);
+  useEffect(() => setAdvanceIds([]), [id]);
 
   if (isLoading || !matchData) {
     return <div className="h-64 animate-pulse rounded-2xl bg-obsidian-900" />;
@@ -180,6 +198,29 @@ export default function AdminMatchWorkspacePage() {
       isDisqualified: Boolean(scoreInputs[r._id]?.isDisqualified),
     }));
 
+  const stages = tournamentData?.stages ?? [];
+  const stageIndex = stages.findIndex((s) => s._id === matchData.match.stageId);
+  const nextStage = stageIndex >= 0 ? stages[stageIndex + 1] : undefined;
+  const nextMatches = (tournamentData?.matches ?? []).filter((m) => m.stageId === nextStage?._id);
+
+  const handleAdvance = async (targetMatchId: string, title: string) => {
+    if (!window.confirm(`Move ${advanceIds.length} player(s)/team(s) to ${title}?`)) return;
+    setBusy(true);
+    setFeedback(null);
+    try {
+      await apiFetch(
+        `/tournaments/${matchData.match.tournamentId._id}/stages/${matchData.match.stageId}/advance`,
+        { method: "POST", body: JSON.stringify({ targetMatchId, registrationIds: advanceIds }) }
+      );
+      setAdvanceIds([]);
+      setFeedback({ type: "success", text: `Players moved to ${title}.` });
+    } catch (err) {
+      setFeedback({ type: "error", text: err instanceof ApiError ? err.message : "Could not move players" });
+    } finally {
+      setBusy(false);
+    }
+  };
+
   const handlePreviewResults = async () => {
     setFeedback(null);
     try {
@@ -200,6 +241,17 @@ export default function AdminMatchWorkspacePage() {
   };
 
   const handleSaveAndPublishResults = async () => {
+    const ranking = [...buildResultEntries()]
+      .sort((a, b) => a.rank - b.rank)
+      .slice(0, 5)
+      .map((e) => {
+        const reg = confirmedRegs.find((r) => r._id === e.registrationId);
+        return `#${e.rank} ${reg?.teamName || reg?.participants[0]?.inGameName} (${e.kills} kills)`;
+      })
+      .join("\n");
+    const note = nextStage ? "This is a qualifying round, so no prize is paid." : "Prizes are paid at once and cannot be undone.";
+    if (!window.confirm(`Publish these results?\n\n${ranking}\n\n${note}`)) return;
+    setBusy(true);
     setFeedback(null);
     try {
       await apiFetch(`/results/match/${id}/draft`, {
@@ -226,6 +278,8 @@ export default function AdminMatchWorkspacePage() {
         type: "error",
         text: err instanceof ApiError ? err.message : "Publish failed",
       });
+    } finally {
+      setBusy(false);
     }
   };
 
@@ -273,6 +327,21 @@ export default function AdminMatchWorkspacePage() {
         <h1 className="font-display text-2xl font-bold text-white">
           {matchData.match.title}
         </h1>
+        {(tournamentData?.matches.length ?? 0) > 1 && (
+          <div className="my-2 flex flex-wrap gap-2">
+            {tournamentData!.matches.map((m) => (
+              <Link
+                key={m._id}
+                href={`/admin/matches/${m._id}`}
+                className={`rounded-lg border px-3 py-1.5 text-xs font-semibold ${
+                  m._id === id ? "border-tactical-500 text-tactical-300" : "border-obsidian-700 text-slate-300"
+                }`}
+              >
+                {m.title}
+              </Link>
+            ))}
+          </div>
+        )}
         <p className="text-xs text-slate-400">
           Status: <strong className="text-white">{matchData.match.status}</strong> •{" "}
           Scheduled: {formatDhakaDate(matchData.match.scheduledAt)}
@@ -564,12 +633,50 @@ export default function AdminMatchWorkspacePage() {
               <button
                 type="button"
                 onClick={handleSaveAndPublishResults}
-                className="rounded-xl bg-emerald-500 px-5 py-2.5 text-xs font-bold text-white hover:bg-emerald-600"
+                disabled={busy}
+                className="disabled:opacity-50 rounded-xl bg-emerald-500 px-5 py-2.5 text-xs font-bold text-white hover:bg-emerald-600"
               >
                 Publish Results &amp; Distribute Prizes
               </button>
             </div>
           </div>
+
+          {nextStage && (
+            <div className="rounded-xl border border-obsidian-800 bg-obsidian-900 p-6 space-y-3">
+              <h3 className="font-display text-base font-bold text-white">
+                Move players to {nextStage.name}
+              </h3>
+              <div className="grid gap-2 sm:grid-cols-2">
+                {confirmedRegs.map((reg) => (
+                  <label key={reg._id} className="flex items-center gap-2 text-xs text-slate-300">
+                    <input
+                      type="checkbox"
+                      checked={advanceIds.includes(reg._id)}
+                      onChange={(e) =>
+                        setAdvanceIds((prev) =>
+                          e.target.checked ? [...prev, reg._id] : prev.filter((x) => x !== reg._id)
+                        )
+                      }
+                    />
+                    {reg.teamName || reg.participants[0]?.inGameName}
+                  </label>
+                ))}
+              </div>
+              <div className="flex flex-wrap gap-2">
+                {nextMatches.map((m) => (
+                  <button
+                    key={m._id}
+                    type="button"
+                    disabled={busy || advanceIds.length === 0}
+                    onClick={() => handleAdvance(m._id, m.title)}
+                    className="rounded-lg bg-ember-500 px-4 py-2 text-xs font-bold text-white disabled:opacity-50"
+                  >
+                    Move to {m.title}
+                  </button>
+                ))}
+              </div>
+            </div>
+          )}
 
           {previewEntries.length > 0 && (
             <div className="rounded-xl border border-obsidian-800 bg-obsidian-900 p-6">

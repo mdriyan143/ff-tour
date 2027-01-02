@@ -41,20 +41,32 @@ export default function AdminFinancePage() {
       >("/admin/withdrawals"),
   });
 
+  const [busy, setBusy] = React.useState(false);
+
   const verifyPayment = async (id: string, action: "verify" | "reject") => {
+    const p = payments.find((x) => x._id === id);
+    const verb = action === "verify" ? "Approve" : "Reject";
+    if (!window.confirm(`${verb} ${formatBDT(p?.amount ?? 0)} from ${p?.userId?.username} (TrxID ${p?.gatewayTransactionId || "N/A"})?`)) return;
+    setBusy(true);
     await apiFetch(`/admin/payments/${id}/verify`, {
       method: "POST",
       body: JSON.stringify({ action }),
     }).catch(alertError);
-    queryClient.invalidateQueries({ queryKey: ["admin-payments"] });
+    await queryClient.invalidateQueries({ queryKey: ["admin-payments"] });
+    setBusy(false);
   };
 
   const processWithdrawal = async (id: string, action: "paid" | "rejected") => {
+    const w = withdrawals.find((x) => x._id === id);
+    const verb = action === "paid" ? "Mark as paid" : "Reject and refund";
+    if (!window.confirm(`${verb}: ${formatBDT(w?.amount ?? 0)} to ${w?.method} ${w?.accountNumber} (${w?.userId?.username})?`)) return;
+    setBusy(true);
     await apiFetch(`/withdrawals/${id}/process`, {
       method: "POST",
       body: JSON.stringify({ action }),
     }).catch(alertError);
-    queryClient.invalidateQueries({ queryKey: ["admin-withdrawals"] });
+    await queryClient.invalidateQueries({ queryKey: ["admin-withdrawals"] });
+    setBusy(false);
   };
 
   return (
@@ -93,6 +105,7 @@ export default function AdminFinancePage() {
                   </td>
                   <td className="py-2.5 font-mono">
                     {p.provider} • {p.gatewayTransactionId || "N/A"}
+                    {p.senderPhone ? ` • from ${p.senderPhone}` : ""}
                   </td>
                   <td className="py-2.5 font-mono font-bold text-emerald-400">
                     {formatBDT(p.amount)}
@@ -105,12 +118,14 @@ export default function AdminFinancePage() {
                     {p.status === "pending" && (
                       <>
                         <button
+                          disabled={busy}
                           onClick={() => verifyPayment(p._id, "verify")}
                           className="rounded bg-emerald-500 px-2.5 py-1 text-[11px] font-bold text-white"
                         >
                           Approve
                         </button>
                         <button
+                          disabled={busy}
                           onClick={() => verifyPayment(p._id, "reject")}
                           className="rounded bg-rose-600 px-2.5 py-1 text-[11px] font-bold text-white"
                         >
@@ -159,12 +174,14 @@ export default function AdminFinancePage() {
                     {w.status === "pending" && (
                       <>
                         <button
+                          disabled={busy}
                           onClick={() => processWithdrawal(w._id, "paid")}
                           className="rounded bg-emerald-500 px-2.5 py-1 text-[11px] font-bold text-white"
                         >
                           Mark Paid
                         </button>
                         <button
+                          disabled={busy}
                           onClick={() => processWithdrawal(w._id, "rejected")}
                           className="rounded bg-rose-600 px-2.5 py-1 text-[11px] font-bold text-white"
                         >

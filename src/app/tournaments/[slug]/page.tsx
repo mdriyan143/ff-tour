@@ -160,10 +160,21 @@ export default function TournamentDetailPage() {
 
   const myBookings = useMyBookings(slug);
 
+  const { data: notices = [] } = useQuery({
+    queryKey: ["match-notices", selectedMatchId],
+    queryFn: () =>
+      apiFetch<{ _id: string; title: string; body: string }[]>(
+        `/announcements?scope=match&matchId=${selectedMatchId}`
+      ),
+    enabled: Boolean(selectedMatchId),
+    refetchInterval: 60_000,
+  });
+
   // Real-time Socket.IO slot updates
   useEffect(() => {
-    if (!selectedMatchId) return;
-    const socketUrl = process.env.NEXT_PUBLIC_SOCKET_URL || "http://localhost:5000";
+    const socketUrl = process.env.NEXT_PUBLIC_SOCKET_URL;
+    // Without a socket server the 15 second refresh keeps slots current
+    if (!selectedMatchId || !socketUrl) return;
     const socket = io(socketUrl);
     socket.emit("join_match", selectedMatchId);
     socket.on("match:slots_updated", () => {
@@ -205,6 +216,15 @@ export default function TournamentDetailPage() {
       : tournament.entryFeeUnit === "team"
       ? tournament.entryFee
       : tournament.entryFee * tournament.teamSize;
+
+  // Only an open first round takes new players; the server refuses the rest
+  const firstStage = [...data.stages].sort((a, b) => a.order - b.order)[0];
+  const isLaterRound = Boolean(firstStage && activeMatch && activeMatch.stageId !== firstStage._id);
+  const canRegister =
+    Boolean(activeMatch) &&
+    !isLaterRound &&
+    ["published", "registration_open"].includes(tournament.status) &&
+    ["scheduled", "registration_open"].includes(activeMatch?.status ?? "");
 
   const booked = mine?.registrations.some(
     (r) =>
@@ -503,10 +523,29 @@ export default function TournamentDetailPage() {
 
         {/* Right Column: Registration + Prize Breakdown */}
         <div className="order-first flex min-w-0 flex-col gap-5 lg:order-none">
+          {!canRegister && (
+            <p className="rounded-2xl border border-obsidian-700 bg-obsidian-900 p-5 text-sm text-slate-300">
+              {isLaterRound
+                ? t("Players enter this round by qualifying.")
+                : t("Registration is closed for this match.")}
+            </p>
+          )}
+
+          {notices.length > 0 && (
+            <div className="space-y-2 rounded-2xl border border-amber-500/40 bg-obsidian-900 p-5">
+              {notices.map((n) => (
+                <div key={n._id}>
+                  <p className="text-sm font-bold text-white">{n.title}</p>
+                  <p className="text-sm text-slate-300">{n.body}</p>
+                </div>
+              ))}
+            </div>
+          )}
+
           <form
             onSubmit={handleRegister}
             // A single-match tournament cannot be booked twice
-            hidden={booked && matches.length === 1}
+            hidden={!canRegister || (booked && matches.length === 1)}
             className="rounded-2xl border border-obsidian-700 bg-obsidian-900 p-6 space-y-4"
           >
             <h2 className="font-display text-xl font-bold text-white">

@@ -19,7 +19,7 @@ export default function AnnouncementsPage() {
           isPinned: boolean;
           createdAt: string;
         }[]
-      >("/announcements"),
+      >("/announcements?scope=global"),
   });
 
   return (
